@@ -1,0 +1,205 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Montserrat:wght@700&family=Pacifico&family=Playfair+Display:wght@700&display=swap"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor · Live Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"><style>textarea,input[type=range]{width:100%}img,video{max-width:100%;max-height:60vh}
+#stageWrap{overflow:auto;max-height:70vh}#stage{display:block;max-width:100%;max-height:60vh;touch-action:none}
+.line{display:grid;grid-template-columns:7em 1fr;gap:8px;align-items:center;margin:4px 0}#seek{margin:0;padding:0}
+.line>button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line>[aria-pressed=true]{font-weight:bold}
+.track{position:relative;height:32px;background:#8883;touch-action:none}.track>*{position:absolute;padding:0;border:0;top:0;height:100%}
+.bar{background:#0bd8;cursor:grab}.edge{width:14px;margin-left:-7px;background:#067;cursor:ew-resize}
+.dot{width:14px;height:14px!important;top:9px!important;margin-left:-7px;background:#fc0;transform:rotate(45deg);cursor:ew-resize}
+.head{width:2px;background:#e33;pointer-events:none}#layerList{list-style:none;padding:0}#layerList li{display:flex;gap:8px;align-items:center;margin:4px 0}
+#layerList button{flex:1;text-align:left}#layerList button[aria-pressed=true]{outline:2px solid #0bd;font-weight:600}
+#props{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+#props label{display:flex;flex-direction:column;font-size:14px}#props input[type=checkbox]{align-self:start}
+input[type=number]{width:100%}
+.hint{font-size:14px}
+#bOut{display:flex;flex-wrap:wrap;gap:12px}#bOut figure{margin:0}#bOut canvas{display:block;width:220px;max-width:100%;height:auto}#locRows input{width:14em}
+#askSteps img{display:block;max-width:240px;max-height:180px;margin:4px 0}
+#bar{position:sticky;bottom:0;z-index:5}#note{margin:0;padding:8px 0}#note:empty{padding:0}#spot input{width:110px}.strip{display:flex;gap:4px;overflow-x:auto;padding:4px 0}.strip button{flex:none;display:flex;flex-direction:column;align-items:center;padding:2px;font-size:12px}.strip img{height:72px;width:auto;min-width:40px}.strip [aria-current=true]{outline:3px solid #0bd;outline-offset:-3px}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="editor.css">
+<script src="nav.js"></script>
+<main class="studio">
+<aside class="tools" aria-label="Tools">
+<h1>Editor</h1>
+<p>Upload a photo, or a video of up to 4 hours, then say what you want. AI edits send your file to Google, and need a video of 10 seconds or less.</p>
+<p id="account">Checking your account…</p>
+<section class="ask" aria-label="Ask">
+<p><textarea id="ask" rows="3" maxlength="300" placeholder="Say what you want, in your own words" aria-label="Say what you want"></textarea> <button id="askGo" type="button">Do it</button></p>
+<div class="tries" role="group" aria-label="Examples"><button type="button">put our logo on the cup and follow it</button><button type="button">make it square and add SALE</button><button type="button">add captions</button></div>
+<div id="askPlan" hidden><ol id="askSteps"></ol><label><input id="pauseAI" type="checkbox" checked> Let me check each AI result before paying for the next</label> <button id="askRun" type="button">Run these steps</button></div>
+</section>
+<h2>Make changes</h2>
+<details id="manual"><summary>Change the picture with AI</summary>
+<p><textarea id="prompt" rows="3" maxlength="300" placeholder="For example: add a plant at the top left"></textarea></p>
+<p><button id="where" type="button">Show where it will go (free)</button></p>
+<p><button id="plan" type="button">Exact edit (trim, crop, color, text…)</button> <button id="undo" type="button" disabled>Undo last kept change</button></p>
+<div id="planBox" hidden><ul id="steps"></ul><img id="preview" alt="Preview of these steps" hidden><p>Not right? Type “a bit higher” or “smaller” and click Exact edit again.</p><button id="runPlan" type="button">Apply these steps</button></div>
+<p><button id="addLayer" type="button" disabled>Add as new layer</button> <button id="one" type="button" disabled>Edit photo</button> <button id="apply" type="button" disabled hidden>Apply marks to video</button></p>
+<div id="markBox"><p class="hint">For video: mark up to 3 moments, then “Apply marks to video”.</p>
+<p><button id="mark" type="button">Mark this frame</button> <button id="whole" type="button">Add for whole clip</button></p>
+<ul id="marks"></ul></div>
+</details>
+<div id="insert" hidden>
+<p><label>Show the edited frame for <select id="hold"><option value="0">this one frame only</option><option value="0.5">half a second</option><option value="1" selected>1 second</option><option value="2">2 seconds</option></select></label>
+<button id="put" type="button">Put into video (free)</button></p></div>
+<div id="videoActions" hidden>
+<h2>Video tools</h2>
+<details id="cutBox"><summary>Remove the background behind people (free)</summary>
+<p><label>New background <select id="cutMode"><option value="colour">Colour</option><option value="picture">Picture</option><option value="blur">Blur the old one</option></select></label>
+<input id="cutColour" type="color" value="#1e7f4f" aria-label="Background colour"> <input id="cutPicture" type="file" accept="image/*" aria-label="Background picture"></p>
+<p><button id="cutGo" type="button">Preview and record</button></p>
+<canvas id="cutOut" style="max-width:100%;max-height:50vh" hidden></canvas></details>
+<details id="soundBox"><summary>Sound: music and voiceover (free)</summary>
+<p><label>Music <input id="musicFile" type="file" accept="audio/*"></label></p>
+<p><label>Voiceover file <input id="voiceFile" type="file" accept="audio/*"></label> <button id="record" type="button">Record voiceover</button></p>
+<p><label>Voiceover starts at (seconds) <input id="voiceAt" type="number" min="0" max="60" step="0.1" value="0"></label></p>
+<p><label>Video sound <input id="volOriginal" type="range" min="0" max="150" value="100"></label> <label>Music <input id="volMusic" type="range" min="0" max="150" value="30"></label> <label>Voice <input id="volVoice" type="range" min="0" max="150" value="100"></label> </p>
+<p><label><input id="duck" type="checkbox" checked> Lower the music while someone speaks</label></p>
+<button id="applySound" type="button">Apply sound</button></details>
+<details><summary>Captions</summary>
+<p><button id="capMake" type="button">Create captions</button></p>
+<ul id="capList"></ul>
+<p id="capBurnBox" hidden><select id="capStyle" aria-label="Caption style"><option value="box">White on a dark box</option><option value="outline">White with outline</option><option value="yellow">Yellow with outline</option></select>
+<select id="capPos" aria-label="Caption position"><option value="bottom">Bottom</option><option value="center">Middle</option><option value="top">Top</option></select>
+<button id="capBurn" type="button">Add captions to video (free)</button></p>
+</details>
+</div>
+<h2>Start and finish</h2>
+<details class="start"><summary>Start from several photos or clips</summary>
+<details id="adBox"><summary>Make an ad from photos (free)</summary>
+<p><label>1 to 6 photos <input id="adPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label></p>
+<p><input id="adHead" maxlength="40" placeholder="Headline" aria-label="Headline"> <input id="adOffer" maxlength="30" placeholder="Price or offer" aria-label="Price or offer"> <input id="adCta" maxlength="30" placeholder="Order now" aria-label="Call to action"></p>
+<p><select id="adFormat" aria-label="Shape"><option value="story">Story (tall)</option><option value="square">Square</option><option value="landscape">Landscape</option></select>
+<select id="adStyle" aria-label="Style"><option value="sale">Sale</option><option value="elegant">Elegant</option><option value="sunset">Sunset</option><option value="clean">Clean</option><option value="brand">Our brand kit</option></select>
+<label>Seconds <input id="adSecs" type="number" min="5" max="30" value="10"></label></p>
+<button id="buildAd" type="button">Build my ad</button></details>
+<details><summary>Join clips and music</summary>
+<p>Opening the joined video starts a new project, so do this before adding layers.</p>
+<p><label>Clips, up to 4 hours in total <input id="clips" type="file" multiple accept="video/*"></label></p>
+<ol id="clipList"></ol>
+<p><label>Between clips <select id="transition"><option value="cut">Cut</option><option value="fade">Cross-fade</option><option value="black">Fade through black</option><option value="slide">Slide</option></select></label></p>
+<p><label>Music (optional) <input id="music" type="file" accept="audio/*"></label></p>
+<p><button id="join" type="button">Join and open</button></p><p id="joinNote" role="status"></p></details>
+</details>
+<details id="brandBox"><summary>Brand ads: logo, offer and price in three sizes (free)</summary>
+<p><input id="bItem" maxlength="30" placeholder="Product" aria-label="Product"> <label><span id="bPriceLabel">Price</span> <input id="bPrice" type="number" min="0" step="any"></label></p>
+<p><label>Offer <select id="bOffer"></select></label> <input id="bMessage" maxlength="60" placeholder="Extra message" aria-label="Extra message"></p>
+<p><button id="bMake" type="button">Make ads</button> <a href="brand.html">Change the kit, or publish templates</a></p>
+<div id="bOut"></div></details>
+<details id="locBox"><summary>Versions for other countries</summary>
+<p>Uses the picture or video you have open, with its layers. Videos are sent to this server to be finished.</p>
+<p><input id="locSource" maxlength="80" placeholder="Headline in English" aria-label="Original headline, in English"> <input id="locKeep" maxlength="200" placeholder="Names that must not change" aria-label="Names that must not change, separated by commas"></p>
+<fieldset id="locCountries"><legend>Countries</legend></fieldset>
+<p><button id="locTranslate" type="button" hidden>Translate for ticked countries</button> <label>Text position <select id="locPos"><option value="bottom">Bottom</option><option value="top">Top</option></select></label></p>
+<ul id="locRows"></ul>
+<p><button id="locGo" type="button">Export ticked countries</button></p>
+<p id="locPhoto" hidden><label>Product photo edit <select id="locEdit"><option value="studio">Background: white studio</option><option value="kitchen">Background: kitchen counter</option><option value="outdoor">Background: outdoors</option><option value="plants">Add: plants</option><option value="gifts">Add: gift boxes</option><option value="clutter">Remove: background clutter</option><option value="text">Remove: text on the picture</option></select></label> <button id="locEditGo" type="button">Apply edit</button></p>
+</details>
+<details><summary>Brand kit, other sizes and sharing</summary>
+<p>Free from your <a href="brand.html">brand kit</a>: “add our logo and the holiday offer”.</p>
+<p>Download a photo design as: <button id="size-square" type="button">Square</button> <button id="size-story" type="button">Story</button> <button id="size-landscape" type="button">Landscape</button></p>
+<p><button id="shareProject" type="button">Share layers with a teammate</button> <input id="shareLink" readonly hidden aria-label="Link for a teammate" size="50"></p>
+</details>
+<p><button id="restore" type="button" hidden>Restore your last layers</button></p>
+</aside>
+<section class="canvas" aria-label="Your work">
+<div class="drop" id="drop">
+<strong>Drop a photo or video here</strong>
+<input id="file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
+<span class="hint">JPG, PNG, WebP, MP4, MOV or WebM</span>
+</div>
+<p><video id="video" playsinline controls hidden></video><img id="photo" alt="Your photo" hidden></p>
+<div id="frames" hidden>
+<input id="seek" type="range" min="0" step="0.0333" value="0" aria-label="Frame">
+<button id="prev" type="button">◀ Frame</button> <button id="next" type="button">Frame ▶</button> <span id="time">0.00 s</span>
+<div id="filmstrip"><div class="strip" aria-label="One picture for each second"></div>
+<p class="hint">Making frame pictures…</p><div class="strip" aria-label="Every frame in the chosen second"></div></div></div>
+<label id="spotToggle"><input type="checkbox" id="spotMode"> Mark where an AI edit should go</label>
+<div id="areaBox" hidden><p>Tap a spot to place something there, or drag a box over what should change.</p>
+<canvas id="pick" style="max-width:100%;max-height:60vh;touch-action:none;cursor:crosshair"></canvas>
+<details class="exact"><summary>Set the position by numbers</summary><p id="spot"><label>Spot X <input id="spotX" type="number" step="0.1"></label> <label>Y <input id="spotY" type="number" step="0.1"></label> px</p></details>
+<p><button id="clearBox" type="button">Remove spot or box</button></p></div>
+<p><button id="choose" type="button" hidden>Choose area on this frame</button></p>
+
+<section id="layerBox" hidden>
+<div class="work">
+<div class="toolbar" role="toolbar" aria-label="Editing">
+<button id="undoLayer" type="button" disabled>Undo</button> <button id="redoLayer" type="button" disabled>Redo</button>
+<label>Zoom <select id="zoom"><option value="0">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select></label>
+<span class="export"><button id="exportPhoto" type="button" hidden>Export picture (free)</button> <button id="exportVideo" type="button" hidden>Export video with layers (free)</button></span>
+</div>
+<div class="addbar">
+<div class="row"><input id="textValue" maxlength="80" placeholder="Words to add" aria-label="Words to add"> <input id="textColor" type="color" value="#ffffff" aria-label="Text colour"> <button id="addText" type="button">Add text (free)</button></div>
+<div class="row"><label>Add your own picture (free) <input id="ownImage" type="file" accept="image/png,image/jpeg,image/webp"></label> <span class="photoOnly"><button id="addAdjust" type="button">Add colour adjustment layer (free)</button></span></div>
+</div>
+<div id="stageWrap"><canvas id="stage" tabindex="0" aria-label="Layers. Arrow keys move 1 pixel, with Shift 10, with Alt 0.1." hidden></canvas></div>
+<div id="timeline" hidden><div class="line"><span id="clock"></span><input id="tseek" type="range" min="0" step="0.05" value="0" aria-label="Time"></div><div id="rows"></div></div>
+<p><input id="commandText" placeholder="make the plant smaller" aria-label="Change a layer by typing"> <button id="runCommand" type="button">Apply change</button></p>
+<p class="hint">Drag to move, pull a corner to resize, or use the top dot to rotate. Arrow keys move 1 px (Shift 10, Alt 0.1).</p>
+</div>
+<aside class="inspector" aria-label="Layers and settings">
+<h2>Layers</h2>
+<p class="hint" id="noLayers">Nothing added yet. Add text or a picture and it appears here, top layer first.</p>
+<ul id="layerList"></ul>
+<div id="props" hidden>
+<label>Name <input id="name" maxlength="40"></label>
+<div class="actions"><button id="dup" type="button">Duplicate</button><button id="front" type="button">Bring forward</button><button id="back" type="button">Send backward</button><button id="flipLayer" type="button">Flip</button><button id="del" type="button">Delete</button></div>
+<h4>Position and size</h4>
+<label>X, centre (px) <input id="p_x" type="number" step="0.1"></label>
+<label>Y, centre (px) <input id="p_y" type="number" step="0.1"></label>
+<label>Width (px) <input id="p_w" type="number" step="0.1" min="4"></label>
+<label>Rotation (°) <input id="p_rotation" type="number" step="0.1"></label>
+<h4>Appearance</h4>
+<label>Opacity (%) <input id="p_opacity" type="number" step="0.1" min="0" max="100"></label>
+<label class="photoOnly">Blend <select id="blend"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="soft-light">Soft light</option><option value="darken">Darken</option><option value="lighten">Lighten</option></select></label>
+<label>Shadow <input id="shadow" type="checkbox"></label>
+<label>Remove backdrop <input id="keyOn" type="checkbox"></label>
+<label>Cut-out strength <input id="p_tolerance" type="number" step="1" min="20" max="200"></label>
+<h4 class="videoOnly">Timing</h4>
+<label class="videoOnly">Appears at (s) <input id="p_start" type="number" step="0.01" min="0" max="14400"></label>
+<label class="videoOnly">Leaves at (s) <input id="p_end" type="number" step="0.01" min="0" max="14400"></label>
+<label class="videoOnly">Glide to X <input id="p_toX" type="number" step="0.1" placeholder="stays"></label>
+<label class="videoOnly">Glide to Y <input id="p_toY" type="number" step="0.1" placeholder="stays"></label>
+</div>
+<details class="group textGroup"><summary>Text style</summary>
+<p><select id="textPreset" aria-label="Ready-made text style"><option value="">Ready-made style…</option><option value="sale">Sale</option><option value="elegant">Elegant</option><option value="sunset">Sunset</option><option value="clean">Clean</option></select>
+<select id="textFont" aria-label="Font"><option>System</option><option>Anton</option><option>Bebas Neue</option><option>Montserrat</option><option>Playfair Display</option><option>Pacifico</option></select>
+<label>Gradient <input id="textGrad" type="checkbox"><input id="textColor2" type="color" value="#ff2d75"></label>
+<label>Outline <input id="textOutline" type="range" min="0" max="20" value="0"><input id="textOutlineColor" type="color" value="#111111"></label>
+<label>Spacing <input id="textSpacing" type="range" min="0" max="20" value="0"></label>
+<button id="restyle" type="button">Apply to text</button></p>
+</details>
+<details class="group colourGroup"><summary>Colour</summary>
+<fieldset id="colourBox" hidden><legend>Colour</legend>
+<label>Brightness <input id="adj_brightness" type="range" min="-100" max="100" value="0"></label>
+<label>Contrast <input id="adj_contrast" type="range" min="-100" max="100" value="0"></label>
+<label>Saturation <input id="adj_saturation" type="range" min="-100" max="100" value="0"></label>
+<label>Shadows <input id="adj_shadows" type="range" min="-100" max="100" value="0"></label>
+<label>Midtones <input id="adj_midtones" type="range" min="-100" max="100" value="0"></label>
+<label>Highlights <input id="adj_highlights" type="range" min="-100" max="100" value="0"></label>
+<button id="resetColour" type="button">Reset colour</button></fieldset>
+</details>
+<details class="group brushGroup"><summary>Brush</summary>
+<p><label>Brush on the chosen layer <select id="brush"><option value="">Off</option><option value="add">Paint it back</option><option value="remove">Paint it away</option></select></label>
+<label>Size <input id="brushSize" type="range" min="6" max="120" value="30"></label></p>
+</details>
+<details class="group videoOnly"><summary>Animation</summary>
+
+<p>Pause where you want a pose, add a keyframe, move to another time, then drag the layer.</p>
+<button id="addKey" type="button">Add keyframe</button> <button id="removeKey" type="button">Remove this keyframe</button> <button id="clearKeys" type="button">Clear animation</button>
+<label>Easing <select id="ease"><option value="smooth">Smooth</option><option value="linear">Even</option><option value="in">Speed up</option><option value="out">Slow down</option><option value="overshoot">Overshoot</option><option value="bounce">Bounce</option></select></label>
+<p><button id="follow" type="button">Follow the object under this layer</button></p>
+<p id="keyInfo" aria-live="polite"></p>
+<p>Or type: “fade it in, then slide it to the top right over 2s”.</p>
+</details>
+</aside>
+</section>
+<div id="result"></div>
+<div id="bar">
+<div id="checkBox" hidden><p id="checkText"></p><button id="checkGo" type="button">Looks good, continue</button> <button id="checkStop" type="button">Stop here</button></div>
+<p id="note" role="status"></p></div>
+</section>
+</main>
+<script>for (const b of document.querySelectorAll(".tries button")) b.onclick = () => { const i = document.getElementById("ask"); i.value = b.textContent; i.focus(); };
+document.getElementById("where").addEventListener("click", () => { document.getElementById("spotMode").checked = true; });</script>
+<script src="brandkit.js"></script><script src="area.js"></script><script src="place.js"></script><script src="animate.js"></script><script src="select.js"></script><script src="textstyle.js"></script><script src="layers-core.js"></script><script src="track.js"></script><script src="editor.js"></script><script src="filmstrip.js"></script><script src="words.js"></script><script src="shape.js"></script><script src="color.js"></script><script src="layers.js"></script><script src="planner.js"></script><script src="captions.js"></script><script src="sound.js"></script><script src="adtemplate.js"></script><script src="timeline.js"></script><script src="join.js"></script><script src="cutout.js"></script><script src="brandad.js"></script><script src="brandads.js"></script><script src="localize.js"></script><script src="shell.js"></script><script src="guide.js"></script><script src="starters.js"></script></html>

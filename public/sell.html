@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sell · Live Studio</title><link rel="stylesheet" href="app.css">
+<script src="nav.js"></script>
+<main>
+<h1>Sell with your ads</h1>
+<section class="card"><h2>This week’s ads</h2><p id="weekWhy" class="hint"></p><div id="week"></div></section>
+<section class="card"><h2>Make many ads</h2>
+<label>Product photos, up to 20<input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<div id="products"></div>
+<label>Design<select id="design"></select></label>
+<label>Size<select id="size"><option value="1080">Square post</option><option value="1920">Status or story</option></select></label>
+<label>WhatsApp number, with country code (adds an order code to each ad)<input id="phone" inputmode="tel" placeholder="234 803 000 0000"></label>
+<button id="make" type="button" class="primary">Make ads</button>
+<p id="note" role="status"></p><div id="ads"></div></section>
+<section class="card"><h2>Shop page and price list</h2>
+<p class="hint">Uses the products and WhatsApp number above.</p>
+<label>Shop name<input id="shopName" maxlength="60"></label>
+<div class="row"><button id="publish" type="button" class="primary">Publish shop page</button><button id="priceList" type="button">Download price list</button><button id="unpublish" type="button">Turn shop page off</button></div>
+<p id="shopNote" role="status"></p></section>
+<section class="card"><h2>Receipts and invoices</h2>
+<details id="bill"><summary>Make one</summary>
+<div id="billItems"></div>
+<label>Customer name<input id="billName" maxlength="60"></label>
+<label>Amount paid (leave empty for an invoice)<input id="billPaid" inputmode="decimal" placeholder="₦0"></label>
+<button id="billMake" type="button" class="primary">Make it</button>
+<p id="billNote" role="status"></p><div id="billOut"></div></details></section>
+<section class="card"><h2>Taps on your order links</h2><ul id="links" class="rows"></ul></section>
+<section class="card"><h2>Monthly plan</h2><p id="planText">Sign in to see the plan.</p><button id="buy" type="button" hidden>Pay for 30 days</button></section>
+</main>
+<script src="textstyle.js"></script><script src="starters.js"></script><script src="sell.js"></script><script src="receipt.js"></script>
+</html>

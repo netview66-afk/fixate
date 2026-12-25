@@ -1,0 +1,216 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brand kit</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"><style>.split figure{display:inline-block;vertical-align:top;margin:8px}.split canvas{display:block;width:220px;max-width:100%;height:auto;margin-bottom:8px;box-shadow:var(--lift)}#queue img,#sent img{border-radius:8px}</style>
+<script src="nav.js"></script>
+<header class="pagehead"><h1>Brand kit</h1>
+<p>Set up your kit, templates and approvals here. To make ads from a picture you are editing, use “Brand ads” in the <a href="editor.html">AI editor</a>.</p></header>
+<main class="split"><div>
+<details id="kit" class="card" open><summary>Brand kit and template (marketing sets this; saved for your team when signed in)</summary>
+<label>Business name <input id="name" maxlength="30"></label>
+<label>Background <input id="bg" type="color"></label><label>Text <input id="ink" type="color"></label><label>Offer band <input id="accent" type="color"></label>
+<label>Font <select id="font"><option value="system-ui">Modern</option><option value="Georgia">Classic</option><option value="Trebuchet MS">Friendly</option><option value="BrandFont">Our own font file</option></select></label>
+<label>Our font file (TTF, OTF or WOFF) <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2"></label>
+<label>Logo <input id="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>Approved offers, one per line <textarea id="offers" rows="3" maxlength="400"></textarea></label>
+<label>Order line <input id="contact" maxlength="50"></label>
+<label>Currency <select id="currency"></select></label>
+<label>Country or language format, such as en-US, en-IN, fr-FR or ar-AE <input id="locale" maxlength="20"></label>
+<fieldset><legend>Representatives may change (they can always pick an approved offer)</legend>
+<label><input type="checkbox" value="item"> Product</label><label><input type="checkbox" value="price"> Price</label><label><input type="checkbox" value="message"> Extra message</label><label><input type="checkbox" value="photo"> Photo</label></fieldset>
+<p>Whatever you type under “Make an ad” is saved as the starting text.</p>
+<p><button id="publish" type="button" class="primary">Publish link for representatives</button> <button id="unpublish" type="button">Turn off link</button></p>
+<p><input id="link" readonly hidden aria-label="Link for representatives" size="60"></p>
+<p><button id="share" type="button">Save template for representatives</button></p>
+<p><button id="save" type="button">Save kit file</button></p></details>
+<p><label>Open a kit or template file <input id="open" type="file" accept="application/json"></label></p>
+<p><a href="video.html">Make a video ad</a> · <a href="chat.html">Test customer chat</a></p>
+<section class="card"><h2>Make an ad</h2>
+<label>Product <input id="item" maxlength="30"></label>
+<label><span id="priceLabel">Price</span> <input id="price" type="number" min="0" step="any"></label>
+<label>Offer <select id="offer"></select></label>
+<label>Extra message <input id="message" maxlength="60"></label>
+<label>Product photo <input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<p id="note" role="status"></p>
+<div id="send" hidden><label>Your name <input id="from" maxlength="40"></label><p><button id="submit" type="button">Send for approval</button> <button id="check" type="button">Check my sent ads</button></p></div>
+<div id="sent"></div>
+<p id="review" hidden><button id="waiting" type="button">Show ads waiting for approval</button></p>
+<div id="queue"></div></section></div>
+<div id="out" class="stage" aria-label="Ad previews"></div></main>
+<script src="brandkit.js"></script><script src="brandad.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const FIELDS = ["name", "bg", "ink", "accent", "font", "offers", "contact", "currency", "locale"];
+const FILL = ["item", "price", "message"];
+const boxes = [...document.querySelectorAll("fieldset input")];
+$("currency").replaceChildren(...Intl.supportedValuesOf("currency").map((c) => new Option(c)));
+// Starts from the saved kit, or sample values for a made-up bakery.
+let kit = brandKit.normalize();
+let logo, photo;
+const note = (t) => ($("note").textContent = t);
+const load = (src) => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
+const read = (f) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+
+const SIZES = brandAd.SIZES;
+const draw = (canvas) => brandAd.draw(canvas, { kit, logo, photo, offer: $("offer").value, item: $("item").value.trim(),
+  price: $("price").value, message: $("message").value.trim() });
+const ready = () => $("item").value.trim() && Number($("price").value) > 0 && $("offer").value;
+const boards = SIZES.map(([label, W, H]) => {
+  const fig = document.createElement("figure"), canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
+  const button = Object.assign(document.createElement("button"), { type: "button", textContent: `Download ${label}` });
+  button.onclick = () => {
+    if (!ready()) return note("Add the product, price and offer first.");
+    canvas.toBlob((b) => {
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(b), download: `ad-${label}.png` });
+      a.click();
+    });
+  };
+  canvas.setAttribute("aria-label", `${label} ad preview`);
+  fig.append(canvas, button);
+  $("out").append(fig);
+  return [canvas, W, H];
+});
+const redraw = () => boards.forEach(([canvas]) => draw(canvas));
+// Opened from a link: the server's template is used and nothing in this browser is overwritten.
+const linked = new URLSearchParams(location.search).get("t");
+const keep = () => { if (linked) return; try { localStorage.setItem("brandKit", JSON.stringify(kit)); } catch { note("Could not save in this browser. Use “Save kit file”."); } brandKit.push(kit, note); };
+
+async function use(next) {
+  kit = brandKit.normalize(next, kit);
+  for (const k of [...FIELDS, ...FILL]) $(k).value = kit[k];
+  $("priceLabel").textContent = `Price (${kit.currency})`;
+  for (const box of boxes) box.checked = kit.allow.split(",").includes(box.value);
+  // A representative's copy hides the kit and greys out whatever marketing kept.
+  $("kit").hidden = Boolean(kit.rep);
+  for (const k of [...FILL, "photo"]) $(k).disabled = Boolean(kit.rep) && !kit.allow.split(",").includes(k);
+  $("offer").replaceChildren(...brandKit.offers(kit).map((o) => new Option(o)));
+  logo = kit.logo ? await load(kit.logo).catch(() => undefined) : undefined;
+  await brandKit.font(kit).catch(() => note("Could not open that font file."));
+  redraw();
+}
+for (const k of FIELDS) $(k).onchange = () => { use({ [k]: $(k).value }); keep(); };
+$("logo").onchange = async () => {
+  const f = $("logo").files[0];
+  if (!f || f.size > 1e6) return note("Use a logo under 1 MB.");
+  await use({ logo: await read(f) }); keep();
+};
+$("fontFile").onchange = async () => {
+  const f = $("fontFile").files[0];
+  if (!f || f.size > 1e6) return note("Use a font file under 1 MB.");
+  await use({ fontData: await read(f), font: "BrandFont" }); keep();
+};
+$("photo").onchange = async () => {
+  const f = $("photo").files[0];
+  photo = f && await load(await read(f)).catch(() => (note("Could not open that photo."), undefined));
+  redraw();
+};
+for (const k of FILL) $(k).oninput = () => { kit = brandKit.normalize({ [k]: $(k).value }, kit); redraw(); keep(); };
+$("offer").onchange = redraw;
+for (const box of boxes) box.onchange = () => { kit.allow = boxes.filter((b) => b.checked).map((b) => b.value).join(","); keep(); };
+const download = (data, name) => Object.assign(document.createElement("a"), { download: name,
+  href: URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" })) }).click();
+$("save").onclick = () => download(kit, "brand-kit.json");
+$("share").onclick = () => download({ ...kit, rep: "yes" }, "ad-template.json");
+$("open").onchange = async () => {
+  try {
+    const file = JSON.parse(await $("open").files[0].text());
+    // Nothing carries over from the last file.
+    kit = brandKit.normalize();
+    await use(file);
+    keep(); $("kit").open = false; note(kit.rep ? "Template loaded. Fill in the open boxes and pick an offer." : "Kit loaded.");
+  } catch { note("That is not a kit file."); }
+};
+const SENT = "brandTemplateId";
+const sentId = () => { try { return localStorage.getItem(SENT) ?? ""; } catch { return ""; } };
+const showLink = (id) => { $("review").hidden = !id; $("link").hidden = $("unpublish").hidden = !id; $("link").value = id ? `${location.origin}${location.pathname}?t=${id}` : ""; };
+async function server(path, options) {
+  const r = await fetch(path, options);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error ?? "The server did not answer."), { status: r.status });
+  return data;
+}
+$("publish").onclick = async () => {
+  try {
+    const { id } = await server("/api/templates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: sentId(), kit }) });
+    try { localStorage.setItem(SENT, id); } catch {}
+    showLink(id);
+    note("Published. Send this link to representatives. Publish again after any change.");
+  } catch (e) { note(e.status === 401 ? "Sign in first, then publish." : e.message); }
+};
+$("unpublish").onclick = async () => {
+  try {
+    await server(`/api/templates/${sentId()}`, { method: "DELETE" });
+    try { localStorage.removeItem(SENT); } catch {}
+    showLink("");
+    note("The link is turned off.");
+  } catch (e) { note(e.message); }
+};
+
+const json = (body) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+const picture = (src, i) => el("img", { src, alt: `${SIZES[i][0]} ad`, style: "max-width:200px;max-height:240px;margin:4px" });
+const mine = () => { try { return JSON.parse(localStorage.getItem(`brandSent:${linked}`)) ?? []; } catch { return []; } };
+
+$("submit").onclick = async () => {
+  if (!ready() || !$("from").value.trim()) return note("Add your name, product, price and offer first.");
+  $("submit").disabled = true;
+  try {
+    const images = boards.map(([canvas]) => canvas.toDataURL("image/jpeg", 0.85));
+    const { id } = await server(`/api/templates/${encodeURIComponent(linked)}/submissions`, json({ from: $("from").value, images }));
+    try { localStorage.setItem(`brandSent:${linked}`, JSON.stringify([id, ...mine()].slice(0, 10))); } catch {}
+    note("Sent. Come back to this link and check your sent ads.");
+  } catch (e) { note(e.message); }
+  $("submit").disabled = false;
+};
+$("check").onclick = async () => {
+  const rows = await Promise.all(mine().map((id) => server(`/api/submissions/${id}`).catch((e) => ({ status: e.message }))));
+  $("sent").replaceChildren(...rows.map((r, n) => {
+    const box = el("div", {});
+    box.append(el("p", { textContent: `Ad ${n + 1} (newest first): ${r.status}${r.reason ? `. ${r.reason}` : ""}` }));
+    (r.images ?? []).forEach((src, i) => {
+      const a = el("a", { href: src, download: `ad-${SIZES[i][0]}.jpg`, title: "Download" });
+      a.append(picture(src, i));
+      box.append(a);
+    });
+    return box;
+  }));
+  if (!rows.length) note("You have not sent an ad from this browser.");
+};
+$("waiting").onclick = async () => {
+  try {
+    const { waiting } = await server("/api/submissions");
+    note(waiting.length ? "" : "Nothing is waiting.");
+    $("queue").replaceChildren(...waiting.map((ad) => {
+      const box = el("div", {}), reason = el("input", { placeholder: "Reason, if rejecting", maxLength: 200 });
+      box.append(el("p", { textContent: `From ${ad.sender}` }), ...ad.images.map(picture));
+      const decide = (label, approve) => el("button", { type: "button", textContent: label, onclick: async () => {
+        try { await server(`/api/submissions/${ad.id}/decision`, json({ approve, reason: reason.value })); box.remove(); }
+        catch (e) { note(e.message); }
+      } });
+      box.append(el("br", {}), decide("Approve", true), reason, decide("Reject", false));
+      return box;
+    }));
+  } catch (e) { note(e.status === 401 ? "Sign in first." : e.message); }
+};
+
+if (linked) {
+  // Nothing is shown until the real template arrives.
+  $("kit").hidden = $("open").closest("p").hidden = $("out").hidden = true;
+  server(`/api/templates/${encodeURIComponent(linked)}`).then(async ({ kit: template }) => {
+    await use(template);
+    $("out").hidden = false;
+    // Representatives download only what marketing approved.
+    $("send").hidden = false;
+    document.querySelector('a[href="video.html"]').href = `video.html?t=${encodeURIComponent(linked)}`;
+    for (const button of $("out").querySelectorAll("button")) button.hidden = true;
+    note("Fill in the open boxes and pick an offer.");
+  }).catch((e) => note(e.message));
+} else brandKit.ready.then((role) => {
+  // Representatives work from the team's templates, where approval applies.
+  if (role === "representative") return location.replace("team.html");
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem("brandKit")); } catch {}
+  if (saved) $("kit").open = false;
+  showLink(sentId());
+  use(saved ?? {});
+});
+</script><script src="notices.js"></script></html>

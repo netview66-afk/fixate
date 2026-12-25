@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Customer chat test · Live Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"></head>
+<body class="page wide"><script src="nav.js"></script><script src="ui.js"></script>
+<div class="pagehead"><h1>Customer chat test</h1><p>Replies are your approved answers, word for word. This test is not connected to WhatsApp.</p></div>
+<div class="split"><section class="card">
+<label>Approved answers, one per line: topic | answer
+<textarea id="knowledge" rows="10" dir="auto">Price of a small cake | A small cake costs $20.
+Delivery | We deliver within 10 km for $5.
+Notice needed | Please order two days ahead.
+Refunds | We refund orders cancelled at least 24 hours ahead.</textarea></label>
+<p class="hint">These are made-up examples. Replace them with your own, with a line for each language your customers use.</p></section>
+<div><section class="card">
+<label>Customer’s message <input id="question" maxlength="500" dir="auto"></label>
+<p><button id="send" type="button" class="primary">Send</button></p>
+<details><summary>Try it by voice</summary>
+<p class="hint">A rehearsal for phone calls, not a WhatsApp call. Your browser may send the audio to its maker to turn it into text.</p>
+<label>Spoken language, such as en-GB or ar-AE <input id="lang" maxlength="20"></label>
+<button id="speak" type="button">Speak a question</button></details></section>
+<p id="note" role="alert" class="msg-error"></p>
+<div id="log" aria-live="polite"><div id="empty" class="state">Send a message to see the reply here.</div></div></div></div>
+<script>
+
+try { $("knowledge").value = localStorage.getItem("chatKnowledge") ?? $("knowledge").value; } catch {}
+$("knowledge").oninput = () => { try { localStorage.setItem("chatKnowledge", $("knowledge").value); } catch {} };
+const say = (question, data) => {
+  $("empty")?.remove();
+  $("log").prepend(el("div", {}, el("p", { className: "bubble", dir: "auto" }, el("small", { textContent: "Customer" }), question),
+    el("p", { className: "bubble ours", dir: "auto" }, el("small", { textContent: data.handover ? "Handed to a person" : `Matched: ${data.matched}` }), data.reply)));
+};
+let aloud = false; // read the reply out only when the question was spoken
+$("send").onclick = async () => {
+  const spoken = aloud;
+  aloud = false;
+  const question = $("question").value.trim();
+  if (!question || $("send").disabled) return;
+  $("send").disabled = true; $("send").textContent = "Checking…"; $("note").textContent = "";
+  try {
+    const data = await call("/api/chat/test", { knowledge: $("knowledge").value, question });
+    say(question, data);
+    $("question").value = "";
+    if (spoken) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(data.reply), { lang: $("lang").value }));
+  } catch (e) { $("note").textContent = e.message; }
+  $("send").disabled = false; $("send").textContent = "Send";
+};
+$("question").onkeydown = (e) => { if (e.key === "Enter") $("send").click(); };
+
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+$("lang").value = navigator.language;
+if (!Recognition || !window.speechSynthesis) {
+  $("speak").disabled = true;
+  $("speak").textContent = "Voice does not work in this browser";
+} else $("speak").onclick = () => {
+  const listener = Object.assign(new Recognition(), { lang: $("lang").value });
+  const reset = () => { $("speak").disabled = false; $("speak").textContent = "Speak a question"; };
+  listener.onresult = (e) => { $("question").value = e.results[0][0].transcript.slice(0, 500); aloud = true; $("send").click(); };
+  listener.onerror = () => ($("note").textContent = "I could not hear that. Check the microphone and try again.");
+  listener.onend = reset;
+  speechSynthesis.cancel();
+  $("speak").disabled = true;
+  $("speak").textContent = "Listening…";
+  try { listener.start(); } catch { reset(); }
+};
+</script><script src="notices.js"></script></body></html>

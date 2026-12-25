@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Team · Live Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"></head>
+<body class="page"><script src="nav.js"></script><script src="ui.js"></script>
+<main><h1>Team</h1><p id="note" role="status"></p><div id="page"><div class="state">Loading your team…</div></div></main>
+<script>
+const say = (text, bad) => { $("note").textContent = text; $("note").className = bad ? "msg-error" : ""; };
+const button = (label, path, body) => el("button", { type: "button", textContent: label, onclick: async (e) => {
+  e.target.disabled = true; say("Working…");
+  try { say((await call(path, body())).message); await show(); } catch (err) { say(err.message, true); e.target.disabled = false; }
+} });
+const card = (title, ...kids) => el("section", { className: "card" }, el("h2", { textContent: title }), ...kids);
+const list = (items) => el("ul", { className: "rows" }, ...items);
+async function show() {
+  let t;
+  try { t = await call("/api/team"); } catch (e) { return $("page").replaceChildren(failure(e, show)); }
+  const owner = t.role === "owner";
+  const parts = [el("p", { className: "hint", textContent: owner ? "You own this team." : `You are in ${t.owner}’s team as ${t.role}.` })];
+  if (!t.verified) parts.push(card("Verify your email", el("p", { textContent: "You need a verified email to invite people or join a team." }), el("a", { className: "button", href: "account.html", textContent: "Open account" })));
+  if (t.invites.length) parts.push(card("Invitations", list(t.invites.map((i) => el("li", {}, `${i.owner} invited you as ${i.role}`,
+    el("span", { className: "row" }, button("Accept", "/api/team/accept", () => ({ owner: i.owner })), button("Decline", "/api/team/remove", () => ({ owner: i.owner }))))))));
+  if (owner) {
+    const email = el("input", { type: "email", placeholder: "name@example.com", ariaLabel: "Their email" });
+    const role = el("select", { ariaLabel: "Role" }, new Option("representative"), new Option("marketing"));
+    parts.push(card("People",
+      t.members.length ? list(t.members.map((m) => el("li", {}, `${m.email} (${m.role}${m.accepted ? "" : ", invited"})`, button("Remove", "/api/team/remove", () => ({ email: m.email })))))
+        : state("No one here yet", "Invite a colleague with the form below."),
+      el("div", { className: "row" }, email, role, button("Invite", "/api/team/invite", () => ({ email: email.value, role: role.value })))));
+  } else parts.push(el("p", {}, button("Leave team", "/api/team/remove", () => ({ owner: t.owner }))));
+  parts.push(card("Ad templates", t.templates.length ? list(t.templates.map((x) => el("li", {}, el("a", { href: `brand.html?t=${x.id}`, textContent: x.name }))))
+    : state("No templates yet", "Saved ad templates appear here.", el("a", { className: "button", href: "brand.html", textContent: "Open brand kit" }))));
+  $("page").replaceChildren(...parts);
+}
+show();
+</script></body></html>

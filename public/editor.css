@@ -1,0 +1,101 @@
+/* Editor layout: tools on the left, the work on the right. */
+body { font-size:14.5px }
+.studio { display:grid; grid-template-columns:360px minmax(0,1fr); align-items:start; min-height:calc(100vh - 58px) }
+.tools { align-self:stretch; padding:18px 18px 60px; background:var(--surface); border-right:1px solid var(--line); min-width:0 }
+.tools h1 { font-size:1.35rem; margin-bottom:4px } .tools > p { margin:6px 0 }
+#account { color:var(--slate); font-size:.85rem }
+.canvas { padding:20px 24px 0; min-width:0 }
+.canvas > p:empty { margin:0 }
+
+.ask { margin:14px 0; padding:12px; border:1px solid var(--blue); border-radius:12px; box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 12%,transparent) }
+.ask > p:first-child { display:flex; gap:8px; margin:0 } #ask { flex:1; min-width:0; width:auto }
+.ask .hint { margin:8px 0 0 } #askSteps { padding-left:20px }
+#askGo,#askRun,#runPlan,#one,#checkGo,#applySound,#join,#buildAd,#bMake,#locGo,#exportPhoto,#exportVideo { background:var(--blue); border-color:var(--blue); color:var(--on-blue) }
+.tools details details { margin-left:12px }
+.tools label { margin-right:6px } .tools input[type=number] { width:100% }
+
+.drop { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding:14px 16px; margin-bottom:14px; border:1.5px dashed var(--line); border-radius:12px; background:var(--surface) }
+.drop.over { border-color:var(--blue); background:color-mix(in srgb,var(--blue) 8%,var(--surface)) }
+.canvas:has(#video[hidden]):has(#photo[hidden]):has(#layerBox[hidden]) .drop { flex-direction:column; justify-content:center; min-height:min(62vh,520px); text-align:center; background:var(--sunk) radial-gradient(var(--line) 1px,transparent 1px) 0 0/18px 18px }
+.canvas:has(#video[hidden]):has(#photo[hidden]):has(#layerBox[hidden]) .drop strong { font:650 1.5rem var(--display) }
+#video,#photo { display:block; margin:0 auto; border-radius:8px }
+#stageWrap { background:var(--sunk); border-radius:12px; display:flex; justify-content:safe center }
+#stage { margin:0; flex:none }
+#layerBox { margin-top:16px }
+.track { background:var(--sunk); border-radius:4px } .bar { background:var(--blue) } .edge { background:var(--blue-strong) } .dot { background:var(--marigold) } .head { background:var(--bad) }
+#layerList button[aria-pressed=true] { outline:2px solid var(--blue) }
+#props { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px }
+#bar { background:var(--paper); margin:0 -4px; padding:0 4px } #note:not(:empty) { font-weight:500 }
+#checkBox { border-top:1px solid var(--line); padding:8px 0 }
+
+@media (max-width:860px) {
+  .studio { grid-template-columns:minmax(0,1fr) }
+  .canvas { order:-1; padding:14px 14px 0 }
+  .canvas:has(#video[hidden]):has(#photo[hidden]):has(#layerBox[hidden]) .drop { min-height:220px }
+  .tools { border-right:0; border-top:1px solid var(--line) }
+}
+
+/* Tidier controls under the preview */
+.canvas input[type=range]:not(#seek):not(#tseek):not(#brushSize) { width:180px; vertical-align:middle }
+.canvas #brushSize { width:220px; vertical-align:middle }
+#colourBox:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px 18px }
+#colourBox input[type=range] { display:block; width:100% }
+#colourBox button { justify-self:start }
+
+/* Workspace: the tool panel scrolls by itself, sections read as a clear list */
+.tools h1 { margin-bottom:8px } .tools > p { color:var(--slate); font-size:.88rem }
+.tools details { border-top:1px solid var(--line) }
+.tools summary { display:flex; align-items:center; justify-content:space-between; gap:12px; list-style:none; padding:13px 8px; margin:0 -8px; border-radius:8px }
+.tools summary::-webkit-details-marker { display:none }
+.tools summary::after { content:""; flex:none; width:7px; height:7px; border-right:2px solid var(--slate); border-bottom:2px solid var(--slate); transform:rotate(-45deg); transition:transform .15s }
+.tools details[open] > summary::after { transform:rotate(45deg) }
+.tools summary:hover { background:var(--sunk) }
+.tools details[open] { padding-bottom:10px }
+.tools details details { font-size:.95em }
+.tools details p > button { margin:0 4px 6px 0 }
+.tries { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px }
+.tries button { min-height:32px; padding:4px 11px; border-radius:99px; font-weight:500; font-size:.82rem }
+@media (min-width:861px) {
+  .studio { height:calc(100vh - 62px); min-height:0; align-items:stretch }
+  .tools,.canvas { overflow-y:auto; min-height:0 }
+}
+
+/* Room for a full instruction; a slim upload bar once something is open */
+.ask > p:first-child { flex-direction:column } #ask { flex:none; width:100%; resize:vertical }
+.canvas .drop { padding:8px 12px } .canvas .drop input[type=file] { padding:0; border:0; background:none }
+.exact { border:0; color:var(--slate); font-size:.87rem } .exact summary { font-weight:500; padding:8px 0 }
+
+/* Guided first ad */
+.guide ol { padding-inline-start:20px } .guide li { margin-bottom:12px }
+.guide li > strong { display:block; margin-bottom:6px }
+.guide li.later { color:var(--slate) }
+.guide .row { margin-bottom:8px }
+
+/* Editor order: the picture and its tools in the middle, layers and their settings on the right */
+.tools h2,.inspector h2 { font-size:1.02rem; margin:20px 0 6px }
+.inspector h2 { margin-top:0 }
+#layerBox:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:20px; align-items:start }
+.work { min-width:0 }
+.toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px }
+.toolbar .export { margin-left:auto }
+.addbar { display:grid; gap:8px; margin-bottom:12px }
+.addbar #textValue { flex:1; min-width:12rem }
+.inspector { min-width:0; padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:12px }
+.inspector:has(#layerList li) #noLayers { display:none }
+#layerList { margin:0 }
+#props { grid-template-columns:1fr 1fr; border:0; border-top:1px solid var(--line); border-radius:0; padding:12px 0; background:none }
+#props h4,#props .actions,#props > label:first-child { grid-column:1/-1 }
+#props h4 { margin:8px 0 0; font-size:.9rem }
+#props .actions { display:flex; flex-wrap:wrap; gap:4px }
+#props .actions button { min-height:32px; padding:4px 9px; font-size:.82rem }
+.inspector fieldset { border:0; margin:0; padding:0 } .inspector legend { display:none }
+.inspector #colourBox:not([hidden]) { grid-template-columns:1fr }
+.inspector input[type=range] { width:100% !important }
+.colourGroup:has(#colourBox[hidden]),.inspector:has(#props[hidden]) .brushGroup { display:none }
+.studio:has(#videoActions[hidden]) #markBox { display:none }
+/* One picture on screen: the spot marker only shows when asked for, once a photo has layers */
+#spotToggle { display:none; margin-bottom:8px }
+.canvas:has(#frames[hidden]):has(#stage:not([hidden])) #spotToggle { display:block }
+.canvas:has(#frames[hidden]):has(#stage:not([hidden])):has(#spotMode:not(:checked)) #areaBox { display:none }
+@media (max-width:1150px) { #layerBox:not([hidden]) { grid-template-columns:minmax(0,1fr) } }
+.addbar input[type=color] { flex:none; min-width:0; width:44px; align-self:center }

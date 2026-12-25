@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inbox · Live Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"></head>
+<body class="page"><script src="nav.js"></script><script src="ui.js"></script>
+<main><h1>WhatsApp inbox</h1>
+<details class="card"><summary>Approved answers used on WhatsApp</summary>
+<p id="talk" class="hint"></p>
+<label>One per line: topic | answer<textarea id="knowledge" rows="8" dir="auto" placeholder="topic | answer"></textarea></label>
+<button id="save" type="button" class="primary">Save answers</button></details>
+<p class="row"><button id="refresh" type="button">Refresh</button><span id="note" role="status"></span></p>
+<div id="problem" role="alert"></div>
+<div id="chats"><div class="state">Loading messages…</div></div></main>
+<script>
+const note = (t) => ($("note").textContent = t);
+let loaded = false;
+async function refresh() {
+  try {
+    const { knowledge, chats, talk, alerts } = await call("/api/inbox");
+    if (!loaded) {
+      $("knowledge").value = knowledge; loaded = true;
+      $("talk").replaceChildren("Your talk page: ", el("a", { href: talk, textContent: location.origin + talk }), alerts ? "" : ". Email alerts are off until email is set up.");
+    }
+    // A half-written reply survives the refresh.
+    const drafts = new Map([...document.querySelectorAll("#chats input")].map((i) => [i.name, i.value]));
+    const focused = document.activeElement?.name;
+    $("chats").replaceChildren(...chats.map((c) => {
+      const box = el("section", { className: c.waiting ? "card waiting" : "card" }), input = el("input", { name: c.phone, value: drafts.get(c.phone) ?? "", placeholder: "Your reply", ariaLabel: `Reply to +${c.phone}`, maxLength: 4000, dir: "auto" });
+      const act = (label, run) => el("button", { type: "button", textContent: label, onclick: async (e) => {
+        e.target.disabled = true;
+        try { await run(); note(""); await refresh(); } catch (err) { note(err.message); e.target.disabled = false; }
+      } });
+      box.append(el("h2", { textContent: `+${c.phone}${c.waiting ? " needs a person" : ""}` }),
+        ...c.messages.map((m) => el("p", { className: `bubble${m.who === "customer" ? "" : " ours"}${m.who === "failed" ? " failed" : ""}`, dir: "auto" }, el("small", { textContent: m.who === "failed" ? "Not sent" : m.who }), m.text)),
+        el("div", { className: "row" }, input, act("Send", async () => { await call("/api/inbox/reply", { phone: c.phone, text: input.value }); input.value = ""; })));
+      if (c.waiting) box.append(act("Hand back to assistant", () => call("/api/inbox/done", { phone: c.phone })));
+      return box;
+    }));
+    if (focused) document.querySelector(`input[name="${CSS.escape(focused)}"]`)?.focus();
+    if (!chats.length) $("chats").replaceChildren(state("No messages yet", "New WhatsApp conversations appear here. This list checks every 10 seconds."));
+    $("problem").replaceChildren();
+  } catch (e) {
+    $("problem").replaceChildren(failure(e, refresh));
+    if (!loaded) $("chats").replaceChildren();
+  }
+}
+$("refresh").onclick = refresh;
+$("save").onclick = () => !loaded ? note("Wait for your answers to load before saving.") : call("/api/inbox/knowledge", { knowledge: $("knowledge").value }).then(() => note("Answers saved.")).catch((e) => note(e.message));
+refresh();
+setInterval(() => document.hidden || refresh(), 10_000);
+</script><script src="notices.js"></script></body></html>

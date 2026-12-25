@@ -1,0 +1,19 @@
+{
+  "name": "live-studio",
+  "version": "1.0.0",
+  "description": "Prompt-driven photo and video editor for marketing ads.",
+  "scripts": {
+    "test": "node --test",
+    "start": "esbuild src/app.js --bundle --format=esm --outfile=public/bundle.js && node --env-file-if-exists=.env server.js"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@decartai/sdk": "^0.3.0",
+    "esbuild": "^0.28.2",
+    "express": "^5.3.0",
+    "qrcode-generator": "^1.4.4"
+  },
+  "type": "module",
+  "private": true
+}

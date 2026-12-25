@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Studio: edit photo and video ads by saying what you want</title>
+<meta name="description" content="A browser editor for marketing photos and short videos. Type the change, check it, export it.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><i></i>Live Studio</a>
+  <nav aria-label="Sections"><a href="#ask-for">What you can ask</a><a href="#steps">How it works</a><a href="#pricing">Pricing</a></nav>
+  <span class="acts"><a id="signin" href="signin.html">Sign in</a><a id="cta" class="button primary" href="signin.html?new=1">Create account</a></span>
+</header>
+
+<main>
+<section class="hero">
+  <div>
+    <h1>Say the change. Watch your ad update.</h1>
+    <p class="lede">Live Studio is a browser editor for marketing photos and short videos. Type what you want in your own words, check the result, then export it.</p>
+    <div class="go"><a class="button primary" href="signin.html?new=1&next=editor.html">Start editing</a><a class="button" href="#pricing">See prices</a></div>
+    <p class="hint">Works with photos, and videos of up to 4 hours. AI edits work on videos of 10 seconds or less.</p>
+  </div>
+
+  <figure class="demo">
+    <div class="board">
+      <div class="art" id="art">
+        <span class="sale">30% off</span>
+        <strong>Fresh roast,<br>every morning</strong>
+        <div class="cup"><span class="steam"></span><span class="body"><b class="logo">R&amp;Co</b></span><span class="saucer"></span></div>
+        <span class="order">Order today</span>
+        <span class="marks" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="says" role="group" aria-label="Try an instruction">
+      <button type="button" data-do="tag" aria-pressed="true">add a 30% off tag</button>
+      <button type="button" data-do="logo" aria-pressed="false">put our logo on the cup</button>
+      <button type="button" data-do="tall" aria-pressed="false">make it tall for stories</button>
+      <button type="button" data-do="warm" aria-pressed="false">warm up the colours</button>
+    </div>
+    <figcaption>A drawing of how it works. Press an instruction to try it.</figcaption>
+  </figure>
+</section>
+
+<section id="ask-for" class="band">
+  <h2>Things you can ask for</h2>
+  <table class="asks">
+    <tbody>
+      <tr><th scope="row">Add to the picture</th><td>“add a plant at the top left” <br> “put our logo on the cup and follow it”</td></tr>
+      <tr><th scope="row">Words and offers</th><td>“add SALE in big red letters” <br> “add our logo and the holiday offer”</td></tr>
+      <tr><th scope="row">Cut and shape</th><td>“trim to the first 8 seconds” <br> “make it square”</td></tr>
+      <tr><th scope="row">Sound and words on screen</th><td>“add captions” <br> music and voiceover that lowers itself while you speak</td></tr>
+      <tr><th scope="row">Other countries</th><td>translated headlines and local versions, exported country by country</td></tr>
+    </tbody>
+  </table>
+  <p class="hint">Prefer to do it by hand? Layers, a timeline with keyframes, brushes and colour controls are all there.</p>
+</section>
+
+<section id="steps" class="band">
+  <h2>How an edit goes</h2>
+  <ol class="flow">
+    <li><h3>Open</h3><p>Add a photo or clip, or build an ad from up to six product photos.</p></li>
+    <li><h3>Say it</h3><p>Type one instruction or several at once. They become a list of steps.</p></li>
+    <li><h3>Check</h3><p>Preview the steps, and look over each AI result before paying for the next one.</p></li>
+    <li><h3>Export</h3><p>Download the picture or video. Brand ads come in story, square and landscape.</p></li>
+  </ol>
+</section>
+
+<section id="pricing" class="band">
+  <h2>Pay for what you use</h2>
+  <p>No subscription. Buy credits once and each paid action takes a few. Layers, text, joining clips and brand ads cost nothing.</p>
+  <div class="prices">
+    <table>
+      <caption>What actions cost</caption>
+      <tbody id="actions"><tr><td>Loading prices…</td></tr></tbody>
+    </table>
+    <table>
+      <caption>Credit packs</caption>
+      <tbody id="packs"><tr><td>Loading packs…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Before you sign up</h2>
+  <details><summary>Where do my files go?</summary><p>AI edits send your file and instruction to Google. Translating a headline sends the text to Anthropic. Exact edits, sound and video exports are processed on our server, and uploads are temporary. The <a href="rules.html">privacy notice</a> has the detail.</p></details>
+  <details><summary>Do I need to install anything?</summary><p>No. It runs in a current web browser. A computer gives you more room to work than a phone.</p></details>
+  <details><summary>What happens if an AI edit is not what I meant?</summary><p>Keep the previous version and try again with clearer words. Each new AI attempt costs credits, so you are asked before multi-step runs continue.</p></details>
+  <details><summary>Is there a live camera mode?</summary><p>Yes. <a href="studio.html">Live camera</a> changes how your video looks while you are on a call. It has its own per-minute credit price.</p></details>
+</section>
+</main>
+
+<footer class="foot">
+  <span>© 2026 Live Studio. All rights reserved.</span>
+  <span><a href="rules.html">Rules and privacy</a> <a href="account.html">Account help</a></span>
+</footer>
+<script src="landing.js"></script>
+</body>
+</html>
