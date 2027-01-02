@@ -1,0 +1,179 @@
+html { scroll-behavior:smooth } @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } *,*::after { transition:none !important } }
+body { font-size:17px }
+.top,.wrap,.foot { width:min(1120px,100% - 40px); margin-inline:auto }
+.top { display:flex; flex-wrap:wrap; align-items:center; gap:12px 32px; padding:18px 0 }
+.top nav { display:flex; flex-wrap:wrap; gap:22px } .top nav a,#signin { color:var(--slate); text-decoration:none; font-weight:500 } .top nav a:hover,#signin:hover { color:var(--ink) }
+.acts { margin-left:auto; display:flex; align-items:center; gap:18px }
+.go .button,.close .button { min-height:52px; padding:14px 28px; font-size:1.05rem }
+.open { display:grid; grid-template-columns:1.1fr .9fr; gap:64px; align-items:center; min-height:calc(100svh - 80px); padding:24px 0 64px }
+.open h1 { font-size:clamp(2.8rem,6.5vw,5.4rem); font-stretch:86%; line-height:.98; letter-spacing:-.035em }
+.lede { font-size:1.25rem; color:var(--slate); max-width:24em }
+#hero { justify-self:center; width:auto; height:min(76svh,660px); aspect-ratio:4/5; object-fit:contain; border-radius:20px }
+h2 { font-size:clamp(2rem,4.5vw,3.2rem); line-height:1.05 }
+.block { padding:112px 0 0 }
+.demo { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:clamp(24px,6vw,96px); padding:0 max(20px,(100% - 1180px)/2); background:#0b0d18; color:#f4f5fb }
+.art { position:sticky; top:0; align-self:start; height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center }
+#demo { width:100%; height:auto; min-height:0; max-height:84svh; object-fit:contain }
+.prompt { display:flex; align-items:center; width:min(340px,100%); margin:0 0 10px; padding:6px 6px 6px 18px; border:1px solid #ffffff2e; border-radius:999px; background:#171a2b; opacity:0; translate:0 8px; transition:opacity .35s,translate .35s }
+.prompt.show { opacity:1; translate:none } .prompt span { white-space:nowrap; font-size:.95rem; min-height:1.5em }
+.prompt i { width:2px; height:1.1em; margin-left:2px; background:#ffc233 } .prompt.sent i { visibility:hidden }
+.prompt b { margin-left:auto; width:32px; height:32px; display:grid; place-items:center; border-radius:50%; background:#ffffff1a } .prompt.sent b { background:#ffc233; color:#151826 }
+.small { margin:0; font-size:.8rem; color:#8d93ad; text-align:center }
+.story { padding-bottom:18svh }
+.step { min-height:78svh; display:flex; flex-direction:column; justify-content:center; max-width:28rem }
+.step:first-child { min-height:100svh }
+.demo.live .step { opacity:.22; transition:opacity .45s } .demo.live .step.on { opacity:1 }
+.step h2 { font-size:clamp(2.2rem,4vw,3.6rem); margin:0 0 20px } .step h3 { font-size:clamp(1.8rem,2.8vw,2.6rem); line-height:1.08; letter-spacing:-.03em; margin:0 0 16px }
+.step p { color:#b9bfd6; font-size:1.12rem; line-height:1.6; margin:0 }
+.step .num { font-size:.85rem; font-weight:600; color:#ffc233; padding-bottom:14px; margin-bottom:24px; border-bottom:1px solid #ffffff1f }
+.step .ask { align-self:flex-start; margin-top:28px; padding:12px 20px; border:1px solid #ffffff24; border-radius:999px; background:#ffffff0a; color:#f4f5fb; font-size:1rem }
+.done { margin:0 } .done .button { border-radius:999px; min-height:52px; padding:14px 28px }
+@media (max-width:860px) {
+  .demo { display:block; padding:0 20px }
+  .art { height:58svh; z-index:1; background:#0b0d18; box-shadow:0 24px 24px -8px #0b0d18; justify-content:flex-end }
+  #demo { max-height:44svh }
+  .step,.step:first-child { min-height:52svh; justify-content:flex-start; padding-top:8svh }
+  .step h2 { font-size:1.9rem } .step h3 { font-size:1.6rem } .step .num { margin-bottom:16px }
+}
+.gallery { padding-top:112px } .gallery p { color:var(--slate) }
+#kinds { display:flex; flex-wrap:wrap; gap:8px }
+.strip { display:flex; gap:20px; overflow-x:auto; scroll-snap-type:x mandatory; padding:28px 20px }
+.strip canvas { flex:none; width:min(320px,75vw); aspect-ratio:4/5; border-radius:16px; scroll-snap-align:center }
+.feat { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; padding:48px 0 }
+.feat:nth-child(even) > div:first-child { order:2 }
+.feat h3 { font-size:clamp(1.6rem,3vw,2.2rem) } .feat p,.feat li { color:var(--slate) }
+.frame { aspect-ratio:4/3; display:grid; place-items:center; background:var(--sunk); border-radius:20px; overflow:hidden }
+.frame canvas { width:66%; height:auto; border-radius:12px }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px; margin:32px 0 40px }
+.pack { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:24px }
+.pack strong { display:block; font:750 2.4rem/1.1 var(--display) } .pack span { color:var(--slate) }
+table { width:100%; border-collapse:collapse } caption { text-align:left; font:650 1.1rem var(--display) }
+td { padding:12px 0; border-bottom:1px solid var(--line) } td:last-child { text-align:right; white-space:nowrap; font-weight:600; padding-left:12px }
+.close { margin-top:112px; padding:72px 24px; text-align:center; background:var(--blue); color:var(--on-blue); border-radius:24px }
+.close h2 { color:inherit; margin-bottom:28px } .close .button { background:var(--surface); color:var(--ink); border-color:transparent }
+.faq { padding-bottom:80px; max-width:760px }
+.foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding:28px 0 40px; border-top:1px solid var(--line); color:var(--slate); font-size:.9rem } .foot a { color:inherit; margin-right:16px }
+@media (max-width:860px) {
+  .open,.feat { grid-template-columns:minmax(0,1fr); gap:28px } .feat:nth-child(even) > div:first-child { order:0 }
+  .top nav { order:3; width:100%; gap:18px; font-size:.95rem } #hero { height:auto; width:100% } .block,.gallery { padding-top:72px }
+}
+
+/* Ad of the week */
+#week { display:block; text-align:center } #week[hidden] { display:none }
+#week figure { margin:0 } #week img { width:100%; border-radius:16px }
+.weekPair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:760px; margin:0 auto; align-items:start }
+.weekPrompt { max-width:34rem; margin:20px auto; padding:14px 18px; border:1px solid var(--line); border-radius:14px; font-weight:600; overflow-wrap:anywhere }
+.weekPast { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:16px }
+
+/* Ad ideas */
+.ideaGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:24px; margin-top:20px }
+.idea img,.idea video { width:100%; aspect-ratio:4/5; object-fit:contain; background:#0f1120; border-radius:16px }
+.idea h3 { margin:4px 0 } .idea small { color:var(--slate) } #ideasTeaser[hidden] { display:none }
+
+
+/* Finish: calmer type, rounder buttons, softer depth. */
+.open h1,h2 { letter-spacing:-.035em }
+.wrap .button,.top .button,#kinds button { border-radius:999px }
+#hero,.strip canvas,.frame canvas { box-shadow:0 30px 60px -28px #15182666 }
+.frame { background:linear-gradient(150deg,var(--sunk),var(--surface)) }
+
+/* One dark style for the whole page. */
+:root { color-scheme:dark; --paper:#0b0d18; --surface:#141728; --sunk:#10121f; --ink:#f4f5fb; --slate:#a9afc7; --line:#ffffff17; --blue:#5a6bff; --blue-strong:#7482ff; --on-blue:#fff }
+body { background:var(--paper) }
+.compare { justify-self:center; margin:0; width:min(100%,calc(72svh * .8)) }
+.frameIt { --at:84%; position:relative; aspect-ratio:4/5; overflow:hidden; border-radius:20px; box-shadow:0 40px 90px -40px #000 }
+.frameIt img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 75% }
+.frameIt .before { filter:grayscale(.65) brightness(.72) contrast(.85) }
+.frameIt .after { position:absolute; inset:0; clip-path:inset(0 calc(100% - var(--at)) 0 0) }
+.after p { position:absolute; inset:auto 0 0; margin:0; padding:56px 16px 18px; display:grid; justify-items:center; gap:8px; background:linear-gradient(#14090400,#140904e6) }
+.after strong { font:800 clamp(1.5rem,3vw,2.2rem)/1.1 var(--display); color:#fff } .after span { padding:4px 20px; border-radius:99px; background:#ffc233; color:#151826; font-weight:700 }
+.tag { position:absolute; top:12px; padding:4px 12px; border-radius:99px; background:#000a; font-size:.8rem; font-weight:600 } .tag.left { left:12px } .tag.right { right:12px }
+.bar { position:absolute; top:0; bottom:0; left:var(--at); width:2px; margin-left:-1px; background:#fff }
+.bar::after { content:"‹ ›"; position:absolute; top:50%; left:50%; translate:-50% -50%; width:40px; height:40px; display:grid; place-items:center; border-radius:50%; background:#fff; color:#151826; font-weight:700; white-space:nowrap }
+#split { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y }
+.frameIt:has(#split:focus-visible) { outline:3px solid var(--marigold) }
+figcaption { margin-top:10px; font-size:.8rem; color:var(--slate); text-align:center }
+.three { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:32px }
+.three article { display:flex; flex-direction:column; padding:28px; border:1px solid var(--line); border-radius:20px; background:var(--surface) }
+.three h3 { margin:0 0 10px } .three p { margin:0; color:var(--slate) } .three .eg { margin-top:auto; padding-top:24px; color:var(--ink) }
+.pack em { display:block; margin-top:8px; font-style:normal; font-size:.9rem; color:var(--slate) }
+.close { background:linear-gradient(140deg,#232a8f,#141728); color:#f4f5fb } .close .button { background:#fff; color:#151826 }
+#gallery:has(#week[hidden]) { display:none }
+#menu,.onlyPhone { display:none }
+@media (max-width:860px) {
+  .top { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px 12px } .top .brand { grid-column:1; grid-row:1 } .acts { grid-column:2; grid-row:1; gap:8px; margin:0 } .top nav { grid-column:1/-1; grid-row:2; width:auto } .acts #signin { display:none }
+  #menu { display:block; min-height:40px; padding:8px 14px; border-radius:99px; border:1px solid var(--line); background:none; color:var(--ink) }
+  .top nav { display:none } .top.shown nav { display:grid; gap:4px } .top.shown nav a { padding:10px 0 } .onlyPhone { display:block }
+  .top .brand,.top .button { white-space:nowrap } .top .button { padding:9px 14px; font-size:.9rem }
+  .compare { width:100% }
+}
+
+.reel { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center }
+.reel p { color:var(--slate); max-width:26em }
+#play { border-radius:99px; min-height:44px; padding:10px 24px }
+.reel figure { margin:0; justify-self:center; width:min(100%,420px) }
+.reel video { display:block; width:100%; height:auto; border-radius:20px; box-shadow:0 40px 90px -40px #000 }
+@media (max-width:860px) { .reel { grid-template-columns:minmax(0,1fr); gap:28px } }
+
+/* First screen: typing is the product */
+.sayIt { margin:22px 0 4px; font-size:.95rem; color:var(--slate) }
+.sayBox { display:block; max-width:30rem; margin-top:8px; padding:14px 18px; min-height:3.2em; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--ink); font-size:1.05rem }
+.sayBox i { display:inline-block; width:2px; height:1.1em; margin-left:2px; vertical-align:-.2em; background:var(--marigold) }
+/* Every step stays readable; the active one is still the brightest */
+.demo.live .step { opacity:.62 } .demo.live .step.on { opacity:1 }
+/* Less empty scrolling */
+.step { min-height:58svh } .step:first-child { min-height:84svh } .story { padding-bottom:8svh }
+.block { padding-top:76px } .close { margin-top:76px; padding:56px 24px }
+@media (max-width:860px) { .step,.step:first-child { min-height:44svh } .block { padding-top:56px } }
+.go { display:flex; flex-wrap:wrap; align-items:center; gap:12px }
+
+/* Page grid: one width, one centre column line and one section gap for every section. */
+:root { --grid:1120px; --col-gap:64px; --section:clamp(64px,8vw,112px) }
+.open { min-height:0; padding:48px 0 0 }
+.block,.gallery,#gallery > .wrap { padding-top:var(--section) }
+.block > h2 { margin:0 0 20px }
+.block > p { max-width:40em; margin:0; color:var(--slate) }
+.block > .three,.block > .cards { margin-top:40px }
+
+/* Cards share rows, so titles, text and examples line up across. */
+.three { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.three article { display:grid; grid-template-rows:subgrid; grid-row:span 3; row-gap:0; align-content:start }
+.three .eg { margin:0 }
+.pack { padding:28px; border-radius:20px }
+
+/* Scroll story sits on the same outer edges as the rest of the page. */
+.demo { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--col-gap); padding:0 max(20px,(100% - var(--grid))/2); margin-top:calc(var(--section) / 2) }
+.step h2 { font-size:clamp(2rem,4.5vw,3.2rem) }
+.step:first-child { min-height:90svh }
+.story .step:nth-last-child(2) { justify-content:flex-end; min-height:48svh }
+.story { padding-bottom:0 }
+.done { margin-top:32px }
+
+.close { margin-top:var(--section) }
+
+/* FAQ: heading on the left edge, answers on the centre column line. */
+.faq { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--col-gap); align-content:start; max-width:none; padding-bottom:var(--section) }
+.faq h2 { grid-column:1; grid-row:1 / span 3; margin:0; max-width:none }
+.faq details { grid-column:2 }
+.faq details p { margin-top:0; color:var(--slate) }
+
+/* Footer links end flush with the grid. */
+.foot a:last-child { margin-right:0 }
+
+/* Ad of the week, when shown, starts on the same left edge as other sections. */
+#week { text-align:left } .weekPair,.weekPrompt { margin-inline:0 }
+
+@media (min-width:861px) { .compare { justify-self:end } }
+@media (max-width:860px) {
+  .open { padding-top:24px }
+  .three { grid-template-columns:minmax(0,1fr) }
+  .demo { display:block; padding:0 20px }
+  .step:first-child,.story .step:nth-last-child(2) { min-height:44svh; justify-content:flex-start }
+  .faq { grid-template-columns:minmax(0,1fr) }
+  .faq h2 { grid-row:auto; margin-bottom:20px }
+  .faq details { grid-column:1 }
+}
+
+/* Same button shape as the rest of the app. */
+.prompt,.step .ask,.done .button,#play,#menu,.wrap .button,.top .button,#kinds button { border-radius:8px }
+.prompt b { border-radius:6px }

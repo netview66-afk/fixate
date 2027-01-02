@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live camera · Live Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="typetalk.css">
+<style>
+/* Every tab stays on screen, and each sync option has its own line. */
+.tabs[role="tablist"] { flex-wrap:wrap }
+p:has(> label > #syncAuto) > label { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 }
+#castSaveRow{margin:10px 0}.dest button{margin-top:6px}
+.dashboards{display:flex;flex-wrap:wrap;gap:8px}.dashboards a{padding:10px 16px;border:1px solid var(--line);border-radius:9px;color:var(--ink);text-decoration:none}.dashboards a:hover{border-color:var(--blue)}
+#feedList{max-height:260px;overflow-y:auto}#feedList:empty{display:none}
+#feedList .feedRow{display:flex;gap:6px;align-items:stretch;margin:0 0 6px;border-left:3px solid #b084ff;background:var(--sunk);border-radius:6px}
+#feedList .feedRow>button:not(.answer){flex:1;min-width:0;display:block;text-align:left;margin:0;padding:8px 10px;background:none;border:1px solid var(--line);border-left:0;color:var(--ink);overflow-wrap:anywhere}
+#feedList .feedRow>.answer{flex:none;margin:0;padding:0 12px;border:1px solid var(--line);border-left:0;background:var(--surface);color:var(--ink);font-weight:600}
+#feedList b{display:block;color:#b084ff;font-size:.85rem}
+#feedList .feedRow[data-platform="Your page"],#feedList .feedRow[data-platform="Order"]{border-left-color:#d9c39a}#feedList .feedRow[data-platform="Your page"] b,#feedList .feedRow[data-platform="Order"] b{color:#d9c39a}#feedList button:disabled{opacity:1;cursor:default}
+#feedList .feedRow.buyer{background:#d9c39a26}#feedList .feedRow.buyer>button{border-color:#d9c39a}#feedList .feedRow.buyer>.answer{background:#d9c39a;color:#1a1c21}
+#p-stream:has(#feedBuyers:checked) #feedList .feedRow:not(.buyer):not([data-platform="Order"]){display:none}
+</style>
+<style>
+:root{color-scheme:dark;--paper:#131418;--surface:#202329;--sunk:#1a1c21;--ink:#edeff3;--slate:#9ea5b3;--line:#31353f;--blue:#5a6bff;--blue-strong:#7482ff;--on-blue:#fff;--bad:#ff4d42}
+body{min-height:100vh;background:var(--paper);color:var(--ink)}
+[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 28px;border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:1.15rem;letter-spacing:-.01em}
+#balance{margin-right:12px;color:var(--blue);font-variant-numeric:tabular-nums}#balance.low{color:var(--bad)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:24px;max-width:1640px;margin:auto;padding:24px 28px 40px;align-items:start}
+.stage{position:sticky;top:16px;min-width:0}
+#welcome h2{margin:0 0 4px;font-size:1.6rem;letter-spacing:-.02em}
+#welcome ol{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0 0 16px;padding-left:18px;color:var(--slate)}
+.screen{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#000;border:1px solid var(--line);box-shadow:0 40px 80px -48px #000}
+canvas{display:block;width:100%;height:100%;object-fit:contain}
+.screen::before{content:"Your live picture appears here";position:absolute;inset:0;display:grid;place-items:center;color:var(--slate);text-align:center;padding:20px}
+body:not([data-state=idle]) .screen::before{display:none}
+body[data-state=live] .screen{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+body[data-state=live] .screen::after{content:"Live";position:absolute;top:14px;left:14px;padding:3px 12px;border-radius:6px;background:var(--bad);color:#19040a;font-weight:700}
+body[data-state=connecting] .screen::after{content:"Connecting";position:absolute;top:14px;left:14px;padding:3px 12px;border-radius:6px;background:#fff2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.dock{padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+button{border-radius:7px;min-height:40px}
+.dock button{min-height:46px;padding:0 18px}#start{min-width:180px}
+#status{margin:0 8px 0 auto;color:var(--slate)}body[data-state=live] #status{color:var(--bad)}
+.fine,.hint{color:var(--slate);font-size:.85rem;line-height:1.5}
+.inspector{background:var(--surface);border:1px solid var(--line);border-radius:14px;min-width:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;min-height:50px;color:var(--slate)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+[role=tabpanel]{padding:20px}
+[role=tabpanel] h2{margin:0 0 12px;font-size:1rem}
+.card{background:none;border:0;padding:0;margin:0}.card+.card{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tiles button{min-height:52px;background:var(--sunk);border:1px solid var(--line)}
+.tiles button[aria-pressed=true]{border-color:var(--blue);background:#5a6bff26;color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+input:not([type=checkbox]):not([type=file]),textarea,select{box-sizing:border-box;background:var(--sunk);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 12px;max-width:100%}
+[role=tabpanel] input:not([type=checkbox]):not([type=file]),[role=tabpanel] textarea{width:100%;margin:4px 0 10px}
+[role=tabpanel] label{display:block;margin-bottom:8px}
+input[type=file]{max-width:100%;color:var(--slate)}input[type=checkbox]{accent-color:var(--blue)}
+#photo{box-sizing:border-box;width:100%;padding:14px;margin:0 0 12px;border:1px dashed var(--line);border-radius:10px}
+#thumb{display:block;max-width:100%;max-height:170px;border-radius:10px;margin-bottom:10px}
+#apply,#castStart{width:100%;min-height:46px}
+.dest{padding:10px 0;border-bottom:1px solid var(--line)}
+a,summary{color:var(--slate)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr);padding:12px;gap:14px}.top{padding:14px 12px}.stage{position:static}#start{flex:1 1 100%}#status{width:100%;margin:0}}
+.steps{padding-left:20px;margin:0 0 18px}.steps li{margin-bottom:10px;line-height:1.5}[role=tabpanel] h3{font-size:.95rem;margin:18px 0 8px}
+</style>
+<style>
+/* Account at the top right, as in the full editor, and the whole picture in view. */
+.appbar{padding:7px 16px;min-height:53px;box-sizing:border-box}
+.appbar .me a:not(.button){color:var(--slate)}.appbar .me a.button{color:var(--on-blue)}.appbar .me button{background:transparent;border-color:var(--line);min-height:34px}
+.appbar .me #balance{margin:0;color:inherit}.appbar .me #balance.low{color:var(--bad)}
+.top{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
+@media(min-width:961px){
+  main{padding:12px 28px;gap:24px;align-items:stretch}
+  .stage{position:static;display:flex;flex-direction:column;min-height:0;overflow:auto;border:0;border-radius:0;background:none;box-shadow:none;padding:0}
+  .inspector{min-height:0;overflow:auto}
+}
+@media(min-width:961px) and (min-height:480px){
+  body{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  body>.appbar{flex:none}
+  main{flex:1 1 0;min-height:0;width:100%;grid-template-rows:minmax(0,1fr)}
+  .stage>*{flex:none}
+  .stage>.frame{flex:1 1 0;min-height:180px;container-type:size;display:grid;place-items:center}
+  .frame>.screen{width:min(100cqw,100cqh * 16 / 9)}
+}
+#welcome{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;margin-bottom:10px}
+#welcome h2{font-size:1.05rem;margin:0}#welcome ol{margin:0;gap:2px 22px;font-size:.85rem}
+.bar.dock{margin-top:10px;padding:8px}.dock button{min-height:40px}.dock p{margin-block:0}
+.below{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:8px}
+.below .bar{margin:0}.below .fine{margin:0;flex:1 1 200px}.below details{position:relative;border:0;margin:0;padding:0}
+.below details[open]>p{position:absolute;right:0;bottom:calc(100% + 8px);z-index:5;width:min(380px,85vw);max-height:50vh;overflow:auto;margin:0;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+</style>
+<body data-state="idle">
+<script src="nav.js"></script>
+<header class="top">
+  <h1>Live camera</h1>
+    <div><span id="balance"></span> <button id="logout" hidden>Sign out</button></div>
+</header>
+<main>
+<div class="stage">
+<section id="welcome">
+      <h2>Change how you look on camera, live</h2>
+      <ol><li>Create an account</li><li>Add credits</li><li>Pick a look and start</li></ol>
+    </section>
+    <div class="frame"><div class="screen"><canvas id="preview" aria-label="Live preview"></canvas></div></div>
+    <div class="bar dock">
+      <button id="start" class="primary">Go live</button>
+      <button id="stop" disabled>Stop</button>
+      <button id="popout">Open call window</button>
+      <button id="record" disabled>Record</button>
+      <p id="status" role="status">Ready when you are</p>
+      <p id="speed" class="hint" aria-live="off"></p>
+      <p id="bookFirst" role="alert" hidden></p>
+    </div>
+<div class="below">
+    <div class="bar"><label for="camera">Camera</label><select id="camera"><option value="">Default camera</option></select></div>
+    <p class="fine">Going live uses one full block of credits, even if you stop early.</p>
+    <details><summary>Advanced sync settings</summary>
+<p><label><input id="syncAuto" type="checkbox" checked> Match voice to video automatically</label>
+      <label>Fine tune ms <input id="syncTrim" type="number" value="0" min="-500" max="500" step="20" style="width:6em"></label>
+      <label><input id="syncSteady" type="checkbox"> Steady sync: better lips, more delay</label>
+      <label><input id="syncBest" type="checkbox" checked> Choose the delay for me</label>
+      <label>Delay ms <input id="syncDelay" type="number" value="1500" min="500" max="4000" step="100" style="width:6em"></label>
+      <span id="syncNote" role="status"></span></p>
+</details>
+</div>
+</div>
+<aside class="inspector">
+<div class="tabs" role="tablist" aria-label="Studio controls"><button type="button" role="tab" id="tab-look" aria-controls="p-look" aria-selected="true">Look</button><button type="button" role="tab" id="tab-voice" aria-controls="p-voice" aria-selected="false">Voice</button><button type="button" role="tab" id="tab-scenes" aria-controls="p-scenes" aria-selected="false">Scenes</button><button type="button" role="tab" id="tab-stream" aria-controls="p-stream" aria-selected="false">Stream</button><button type="button" role="tab" id="tab-calls" aria-controls="p-calls" aria-selected="false">Calls</button><button type="button" role="tab" id="tab-credits" aria-controls="p-credits" aria-selected="false">Credits</button></div>
+<div role="tabpanel" id="p-look" aria-labelledby="tab-look">
+<section class="card">
+      <h2>Choose your look</h2>
+      <div class="tiles" data-for="mode" role="group" aria-label="Mode"><button type="button" data-v="original">No filter</button><button type="button" data-v="styles">Styles</button><button type="button" data-v="joy">Styles Plus</button><button type="button" data-v="decart">Photo</button><button type="button" data-v="character">Character</button></div>
+      <label hidden>Mode <select id="mode"><option value="original">No filter (your real camera)</option><option value="styles">Styles</option><option value="joy">Styles Plus</option><option value="decart">Photo</option><option value="character">Character</option></select></label>
+      <div class="tiles styles-only" data-for="style" role="group" aria-label="Style"><button type="button" data-v="anime">Anime</button><button type="button" data-v="watercolor">Watercolor</button><button type="button" data-v="cinematic">Cinematic</button><button type="button" class="joy-only" data-v="office">Office</button><button type="button" class="joy-only" data-v="studio">Evening studio</button></div>
+      <label hidden>Style <select id="style"><option value="anime">Anime</option><option value="watercolor">Watercolor</option><option value="cinematic">Cinematic</option><option value="office">Office</option><option value="studio">Evening studio</option><option value="background">My background</option></select></label>
+      <div id="plusRow" hidden>
+        <div class="tiles" data-for="plusModel" role="group" aria-label="Photo movement"><button type="button" data-v="joy">Full video</button><button type="button" data-v="portrait">Face only</button><button type="button" data-v="persona">Lively face</button></div>
+        <label hidden>Photo movement <select id="plusModel"><option value="joy">Full video</option><option value="portrait">Face only</option><option value="persona">Lively face</option></select></label>
+        <p class="hint">Face only and Lively face need a photo and animate its face.</p>
+      </div>
+      <div class="joy-only">
+        <label for="bgWords">Or type any background</label>
+        <input id="bgWords" maxlength="200" placeholder="A beach at sunset, outer space, a Lagos rooftop">
+        <button type="button" id="useBg">Change background</button>
+        <p class="hint" id="bgNote" aria-live="polite"></p>
+        <div id="lookFrom" hidden><label>Copy a look from a photo <input id="lookPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <p class="hint">Copies its art style, colours, lighting and setting, not the people in it.</p><p class="hint" id="lookNote" aria-live="polite"></p></div>
+      </div>
+      <div class="joy-only">
+        <label for="extraWords">Extra instruction (optional)</label>
+        <textarea id="extraWords" rows="2" maxlength="200" placeholder="For example: smile widely when I smile"></textarea>
+        <button type="button" id="useWords">Use these words</button>
+        <p class="hint" id="wordsNote" aria-live="polite"></p>
+      </div>
+      <textarea class="decart-only" id="prompt" rows="3" aria-label="Describe the change" placeholder="Describe what should change"></textarea>
+      <div class="presets decart-only">
+        <button data-p="Change the background to a bright modern office">Office</button>
+        <button data-p="Change the background to a warm evening studio">Evening studio</button>
+        <button data-p="Turn the video into a watercolor painting">Watercolor</button>
+        <button data-p="Change the jacket to the one in the photo">Outfit from photo</button>
+      </div>
+    </section>
+    <section class="card" id="photoCard">
+      <h2>Reference photo</h2>
+      <p class="hint styles-only">With a photo chosen, it replaces the style above.</p>
+      <img id="thumb" alt="Your reference photo" hidden>
+      <input id="photo" type="file" accept="image/*" aria-label="Reference photo">
+      <button id="apply" class="primary" disabled>Apply changes</button>
+    </section>
+  
+</div>
+<div role="tabpanel" id="p-voice" aria-labelledby="tab-voice" hidden>
+<section class="card">
+      <h2>Use an AI voice, live</h2>
+      <p class="hint">Record about 8 seconds of your own voice once. While you are live, what you say can come out in that cloned voice instead — for calls and for streaming. Nothing is kept after you leave this page.</p>
+      <p class="hint" id="voiceStatus" role="status">Checking…</p>
+      <p><button type="button" id="voiceRecord">Record my voice</button> <audio id="voicePlay" controls hidden></audio></p>
+      <h3>Or upload a cartoon character voice</h3>
+      <p class="hint">Speak normally and come out sounding like your character. A clear clip of one voice, with no music, works best.</p>
+      <p><label>Voice file <input id="voiceFile" type="file" accept="audio/*,video/mp4,video/webm"></label></p>
+      <label><input id="voiceOn" type="checkbox" disabled> Use my AI voice when live</label>
+      <p class="hint" id="voiceNote" role="status"></p>
+      <p><button type="button" id="micTest">Check my mic</button> <button type="button" id="aiTest" hidden>Hear my AI voice</button></p>
+      <meter id="micLevel" min="0" max="1" value="0" hidden></meter>
+      <audio id="micPlay" controls hidden></audio>
+      <p class="hint" id="micNote" role="status"></p>
+    </section>
+</div>
+<div role="tabpanel" id="p-scenes" aria-labelledby="tab-scenes" hidden>
+<h2>Scenes and overlays</h2>
+      <p><button type="button" data-scene="live">Camera</button> <button type="button" data-scene="product">Product</button> <button type="button" data-scene="share">Screen or video</button> <button type="button" data-scene="soon">Starting soon</button> <button type="button" data-scene="break">Be right back</button> </p>
+      <p><input id="ov_say" maxlength="80" aria-label="Type what to show" placeholder="show Red bag for $25"> <button id="ov_go" type="button">Do it</button></p>
+      <p id="ov_note" role="status"></p>
+      <details id="tt"><summary>Talk by typing (no microphone)</summary>
+        <label><input id="tt_on" type="checkbox"> I am typing, not speaking: do not open my microphone</label>
+        <p class="hint">What you type is shown on the video and spoken into your stream or call in a standard voice. An AI copy of your own voice needs a recorded sample, which needs a microphone.</p>
+        <div id="tt_big" class="ttBig" aria-label="Quick phrases"></div>
+        <p><button id="tt_keep" type="button">Save typed words as a quick phrase</button> <button id="tt_remove" type="button" aria-pressed="false">Remove quick phrases</button></p>
+        <h3>What they said</h3>
+        <p><button id="tt_listen" type="button">Listen to the call</button> <span class="hint">or type or paste it:</span></p>
+        <p><input id="tt_they" maxlength="600" placeholder="What did they say?" aria-label="What the other person said"> <button id="tt_ask" type="button">Suggest replies</button></p>
+        <div id="tt_heard" class="ttHeard" role="status"></div>
+        <div id="tt_sugg" aria-label="Suggested replies"></div>
+        <p><textarea id="tt_type" rows="2" maxlength="140" placeholder="Type what you want to say. Tab finishes it, Enter says it." aria-label="Type what to say"></textarea></p>
+        <div id="tt_auto" class="ttAuto" aria-label="Ways to finish"></div>
+        <p><button id="tt_send" class="primary" type="button">Say it</button></p>
+        <p><input id="tt_about" maxlength="300" placeholder="A line about you, so suggestions fit (optional), e.g. I am Ada, I sell fabric" aria-label="About you"></p>
+        <p class="hint">Suggestions are drafts written by AI from what they said. Nothing is said until you tap it or press Enter. Listening and suggestions use credits.</p>
+        <p id="tt_note" role="status"></p>
+      </details>
+      <details id="subs"><summary>Subtitles</summary>
+        <label><input id="sub_on" type="checkbox"> Write what I say on the video</label>
+        <p><button id="sub_test" type="button">Test for 30 seconds</button></p>
+        <label><input id="sub_hide_price" type="checkbox" checked> Hide prices I say (recommended — keep the real price on the product card instead)</label>
+        <label>Language I speak <select id="sub_lang"></select></label>
+        <label>Show it in <select id="sub_to"><option value="">The language I speak</option></select></label>
+        <label>Listen with <select id="sub_engine"><option value="browser">This browser (free)</option><option value="ai">AI: more languages and translation (uses credits)</option></select></label>
+        <label>Text size <select id="sub_size"><option value="16">Normal</option><option value="12">Large</option><option value="9">Very large</option></select></label>
+        <p><input id="sub_type" maxlength="140" placeholder="Or type a message" aria-label="Type a message to show"> <button id="sub_send" type="button">Show</button></p>
+        <div id="sub_phrases" aria-label="Saved phrases"></div>
+        <p><button id="sub_keep" type="button">Save typed words as a phrase</button> <button id="sub_edit" type="button" aria-pressed="false">Remove phrases</button></p>
+        <label><input id="sub_aloud" type="checkbox"> Speak my typed messages, in my AI voice when it is on</label>
+        <p class="hint">Only your own voice is written, and it can make mistakes, especially with strong accents, background noise or a mixed language. Press “Test for 30 seconds” before you go live and speak the way you would actually sell, with prices and product names, to see how much it gets right. Some browsers send your microphone audio to an online service to do this. The AI choice sends short clips to Google and is billed the same whether you are testing or live; Live Studio does not keep them.</p>
+        <p id="sub_note" role="status"></p>
+      </details>
+      <details><summary>Live selling</summary>
+        <p>Type “pin Red bag for ₦5,000” above.</p>
+        <label>Your WhatsApp number <input id="ls_phone" maxlength="20" placeholder="234 803 000 0000"></label>
+        <label>Approved answers, one per line: question | answer <textarea id="ls_answers" rows="3" maxlength="6000"></textarea></label>
+        <p>Your short link, for your bio: <a id="ls_short" target="_blank"></a></p>
+        <p class="hint">Use a different link on each platform to see which one your orders come from.</p>
+        <div id="ls_places" class="bar"></div>
+        <p id="ls_placeNote" class="hint" role="status"></p>
+        <p id="ls_stats" class="hint"></p>
+        <p id="ig_state" class="hint"></p>
+        <p><a id="ig_connect" href="/api/instagram/connect" hidden>Connect Instagram</a> <button id="ig_off" type="button" hidden>Disconnect Instagram</button></p>
+        <label>Change its name <input id="ls_handle" maxlength="20" placeholder="adabags"></label>
+        <p><button id="ls_rename" type="button">Save link name</button> <span id="ls_linkNote" role="status"></span></p>
+        <p>Viewer page: <a id="ls_view" target="_blank"></a></p>
+        <p><button id="ls_open" type="button">Show questions and orders</button></p>
+        <label>Your reply (type, then press Reply beside a question) <input id="ls_reply" maxlength="300"></label>
+        <ul id="ls_asks"></ul><h3>Unpaid orders</h3><ul id="ls_orders"></ul>
+        <details id="ls_pay"><summary>Take payments on the viewer page</summary>
+        <p id="pay_state" class="hint"></p>
+        <label>Shop name <input id="pay_business" maxlength="60"></label>
+        <label>Bank <select id="pay_bank"></select></label>
+        <label>Account number <input id="pay_account" inputmode="numeric" maxlength="10"></label>
+        <p><button id="pay_save" type="button">Save bank account</button></p>
+        <hr><p class="hint"><strong>Card payments from anywhere (Stripe).</strong> For prices written with $, £ or €. The buyer pays on Stripe's own page and the money goes to your Stripe account. Uses the shop name above.</p>
+        <p id="card_state" class="hint" aria-live="polite"></p>
+        <p><button id="card_go" type="button">Connect card payments</button></p></details>
+        <p><button id="ls_follow" type="button">Follow-up list</button></p><ul id="ls_followup"></ul>
+        <h3>After your live</h3>
+        <p><label>Period <select id="ls_period"><option value="6">Last 6 hours</option><option value="24" selected>Last 24 hours</option><option value="168">Last 7 days</option></select></label>
+        <button id="ls_sum" type="button">Live summary</button> <button id="ls_copy" type="button" hidden>Copy summary</button></p><div id="ls_summary" role="status"></div>
+        <h3>Paid, confirmed by Paystack</h3><ul id="ls_sales"></ul>
+        <p><button id="clip" type="button">Save a 30-second clip</button> <span id="clipNote" role="status"></span></p>
+
+      </details>
+      <label>Name or business <input id="ov_name" maxlength="40"></label>
+<label>Title or offer <input id="ov_title" maxlength="40"></label>
+<label>Product <input id="ov_item" maxlength="40"></label>
+<label>Price <input id="ov_price" maxlength="40"></label>
+<label>Order link <input id="ov_link" maxlength="40"></label>
+      <label><input id="ov_showName" type="checkbox"> Show name</label>
+      <label><input id="ov_showItem" type="checkbox"> Show product and price</label>
+      <label><input id="ov_showLogo" type="checkbox"> Show logo</label>
+      <label>Logo <input id="ov_logo" type="file" accept="image/*"></label>
+      <label>Product photo <input id="ov_product" type="file" accept="image/*"></label>
+      <p><button id="ov_screen" type="button">Share screen</button> <button id="ov_stopShare" type="button" disabled>Stop sharing</button></p>
+      <label>Play a video or photo <input id="ov_media" type="file" accept="video/*,image/*"></label>
+      <label><input id="ov_shareSmall" type="checkbox"> Keep me big, show it in the corner</label>
+      <p><button id="ov_mute" type="button">Mute microphone</button> <span id="ov_sound" role="status"></span></p>
+    
+</div>
+<div role="tabpanel" id="p-stream" aria-labelledby="tab-stream" hidden>
+<h2>Stream to platforms (no OBS needed)</h2>
+      <div class="dest" data-platform="youtube"><label><input type="checkbox"> YouTube</label><input data-key type="password" autocomplete="off" placeholder="Stream key" aria-label="YouTube stream key"></div>
+      <div class="dest" data-platform="twitch"><label><input type="checkbox"> Twitch</label><input data-key type="password" autocomplete="off" placeholder="Stream key" aria-label="Twitch stream key"></div>
+      <div class="dest" data-platform="facebook"><label><input type="checkbox"> Facebook</label><input data-key type="password" autocomplete="off" placeholder="Stream key" aria-label="Facebook stream key"></div>
+      <div class="dest" data-platform="custom"><label><input type="checkbox"> Other (TikTok, Kick, Instagram, X)</label><input data-url type="url" autocomplete="off" placeholder="Server address: rtmp:// or rtmps://" aria-label="Server address"><input data-key type="password" autocomplete="off" placeholder="Stream key" aria-label="Other (TikTok, Kick, Instagram, X) stream key"></div>
+    <button id="castAdd" type="button">Add another destination</button>
+    <p class="hint">TikTok and Instagram give stream keys only to accounts that meet their rules.</p>
+    <div id="castSaveRow" hidden><label><input id="castRemember" type="checkbox"> Save these keys to my account (encrypted)</label><button id="castForget" type="button">Forget saved keys</button></div>
+    <div class="bar"><button id="castStart" type="button" class="primary">Start streaming</button><label for="castDelay">Voice delay ms</label><input id="castDelay" type="number" value="800" min="0" max="5000" step="100"></div>
+    <p class="hint" id="castNote" role="status">Go live first, then start streaming. Keep this page open.</p>
+    <ul id="castPlaces" aria-label="Platforms" aria-live="polite"></ul>
+    <h3>Comments</h3>
+    <div class="bar"><input id="feedChannel" autocomplete="off" placeholder="Your Twitch channel name" aria-label="Twitch channel name"><button id="feedConnect" type="button">Connect</button></div>
+    <p class="hint" id="feedNote" role="status">Only you can see this list.</p>
+    <div class="bar"><input id="ytVideo" autocomplete="off" placeholder="Your YouTube live link" aria-label="YouTube live link"><button id="ytConnect" type="button">Connect YouTube</button></div>
+    <p class="hint" id="ytNote" role="status">Public live chats only.</p>
+    <label><input id="feedBuyers" type="checkbox"> Show buyers and orders only</label>
+    <div id="feedList" aria-label="Comments"></div>
+    <h3>Show a comment</h3>
+    <label for="commentName">Viewer’s name</label><input id="commentName" maxlength="40" autocomplete="off">
+    <label for="commentText">Comment</label><textarea id="commentText" rows="2" maxlength="140"></textarea>
+    <div class="bar"><select id="commentFrom" aria-label="Platform"><option value="">Choose platform</option><option>YouTube</option><option>Twitch</option><option>Facebook</option><option>TikTok</option><option>Instagram</option><option>Kick</option><option>Your page</option></select><button id="commentShow" type="button">Show</button><button id="commentHide" type="button">Hide</button></div>
+    <p class="hint" id="commentNote" role="status">Appears on your picture only when you press Show.</p>
+    <h3>Dashboards</h3>
+    <p class="hint">Open a platform to set the title, check you are on air and read comments.</p>
+    <div class="dashboards"><a href="https://www.youtube.com/live_dashboard" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://dashboard.twitch.tv/" target="_blank" rel="noopener noreferrer">Twitch</a><a href="https://www.facebook.com/live/producer" target="_blank" rel="noopener noreferrer">Facebook</a></div>
+    
+</div>
+<div role="tabpanel" id="p-calls" aria-labelledby="tab-calls" hidden>
+<h2>Use your look on WhatsApp Web</h2>
+<p class="hint">You need a computer with Chrome or Edge. This does not work on a phone.</p>
+<p class="hint" id="extNote" role="status">Extension not connected.</p>
+<h3>Set up once</h3>
+<ol class="steps">
+<li><a href="live-studio-extension.zip" download>Download the extension</a>.</li>
+<li>Open your Downloads folder, right-click the file and choose <b>Extract all</b> (on a Mac, double-click it).</li>
+<li>In the address bar, type <code>chrome://extensions</code> and press Enter. In Edge, type <code>edge://extensions</code>.</li>
+<li>Switch on <b>Developer mode</b>.</li>
+<li>Click <b>Load unpacked</b> and pick the folder you extracted.</li>
+<li>Reload this page.</li>
+</ol>
+<h3>Each time you call</h3>
+<ol class="steps">
+<li>On this page, press <b>Go live</b> and wait until you see your picture. Keep this tab open.</li>
+<li>In a new tab, open <a href="https://web.whatsapp.com" target="_blank" rel="noopener">web.whatsapp.com</a>. If it was already open, reload it.</li>
+<li>The first time, on your phone open WhatsApp, go to <b>Linked devices</b>, tap <b>Link a device</b> and scan the code on your screen.</li>
+<li>Open a chat and press the video call button.</li>
+<li>If you see your normal face, open the call’s camera list and choose <b>Live Studio virtual camera</b>. For the microphone, choose <b>Live Studio voice</b>.</li>
+</ol>
+<details><summary>Using a desktop call app instead</summary>
+<ol class="steps">
+<li>Install OBS and a virtual audio cable such as VB-CABLE.</li>
+<li>Press <b>Open call window</b> under your picture and keep that window visible.</li>
+<li>In OBS, add <b>Window Capture</b> of “Call output”, then press <b>Start Virtual Camera</b>.</li>
+<li>Press <b>Send delayed voice to call</b> below and choose <b>CABLE Input</b>.</li>
+<li>In your call app, choose <b>OBS Virtual Camera</b> and <b>CABLE Output</b>.</li>
+</ol>
+<div class="bar"><button id="callMic" type="button">Send delayed voice to call</button><label for="callOut">To</label><select id="callOut"><option value="">Choose a virtual cable</option></select><label for="callDelay">Delay ms</label><input id="callDelay" type="number" value="800" min="0" max="5000" step="100"></div>
+</details>
+</div>
+<div role="tabpanel" id="p-credits" aria-labelledby="tab-credits" hidden>
+<section class="card" id="wallet" hidden>
+      <h2>Buy credits</h2>
+      <p class="hint" id="rates"></p>
+      <div class="presets" id="packs">
+        <button data-credits="500">500 credits</button><button data-credits="1500">1,500 credits</button><button data-credits="5000">5,000 credits</button>
+      </div>
+      <details><summary>Purchase history</summary><ul id="history"></ul></details>
+    </section>
+    
+</div>
+</aside>
+</main>
+<script>
+for (const tab of document.querySelectorAll('[role="tab"]')) tab.onclick = () => {
+  for (const t of document.querySelectorAll('[role="tab"]')) {
+    t.setAttribute("aria-selected", t === tab);
+    document.getElementById(t.getAttribute("aria-controls")).hidden = t !== tab;
+  }
+};
+</script>
+<script>
+// The account sits where the full editor has it. Sign in shows when nobody is signed in.
+addEventListener("DOMContentLoaded", () => {
+  const me = document.querySelector(".appbar .me"), out = document.getElementById("logout"), balance = document.getElementById("balance");
+  const wallet = Object.assign(document.createElement("a"), { href: "#wallet" });
+  wallet.append(balance);
+  wallet.onclick = (e) => { e.preventDefault(); document.getElementById("tab-credits").click(); };
+  const signIn = Object.assign(document.createElement("a"), { className: "button primary", href: "signin.html?next=studio.html", textContent: "Sign in", hidden: true });
+  me.append(wallet, out, signIn);
+  if (location.hash === "#wallet") document.getElementById("tab-credits").click();
+  new MutationObserver(() => { signIn.hidden = !out.hidden; }).observe(out, { attributeFilter: ["hidden"] });
+});
+</script>
+<script src="subtitles.js"></script><script src="overlays.js"></script>
+<script src="comment.js"></script>
+<script src="buyer.js"></script>
+<script src="feed.js"></script>
+<script src="livesale.js"></script>
+<script src="livesummary.js"></script>
+<script src="voice.js"></script>
+<script src="bookgate.js" defer></script>
+<script type="module" src="bundle.js"></script>
+<script type="module" src="broadcast.js"></script>
+<script type="module" src="clip.js"></script>
+<script type="module" src="miccheck.js"></script>
+<script type="module" src="calls.js"></script>
+<script type="module" src="typetalk.js"></script>
+</html>
+<script src="cryptolink.js" defer></script>
+<script src="typeaccess.js"></script>

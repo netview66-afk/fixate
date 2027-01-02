@@ -1,0 +1,13 @@
+/* The Simple chat / Full editor switch. Loaded in both views. */
+.viewSwitch { display:inline-flex; flex:none !important; gap:2px; padding:3px; border:1px solid var(--line); border-radius:999px; background:var(--sunk) }
+.appbar .viewSwitch button { min-height:0; padding:5px 14px; border:0; border-radius:999px; background:none; box-shadow:none; color:var(--slate); font-size:.82rem; font-weight:600; white-space:nowrap; cursor:pointer }
+.appbar .viewSwitch button[aria-pressed=true] { background:var(--blue); color:#fff }
+/* The header switch replaces the small "Show all tools" link. */
+.simpleToggle { display:none !important }
+/* Pieces that belong only to the simple view. */
+body:not(.cleanMode) :is(.addFirst, .adHead, .changeFile, .openFull) { display:none !important }
+@media (max-width:900px) {
+  body:has(.studio.ws) > .appbar { flex-wrap:wrap; row-gap:4px }
+  .appbar .viewSwitch { order:9; flex:1 0 100% !important; justify-content:center }
+  .appbar .viewSwitch button { flex:1 }
+}

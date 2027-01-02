@@ -1,0 +1,11 @@
+/* Full editor: the prompt box stays in view however long the chat gets. */
+body:not(.cleanMode) .studio.studio .tools .prompter > .ask { position:sticky; bottom:0; z-index:5; flex:none }
+.layerMenu { position:fixed; z-index:60; display:grid; min-width:210px; padding:6px; border-radius:10px; background:#1d1f26; border:1px solid #3a3d47; box-shadow:0 10px 30px #0008 }
+.layerMenu[hidden] { display:none }
+.layerMenu button { display:flex; justify-content:space-between; gap:20px; background:none; border:0; color:#fff; text-align:left; padding:8px 10px }
+.layerMenu button:hover, .layerMenu button:focus-visible { background:#5a6bff }
+.layerMenu kbd { opacity:.65; font:inherit; font-size:.8em }
+
+/* Remove the open file, on the preview itself, in both views */
+.studio.ws .view .removeHere { position:absolute; top:10px; right:10px; z-index:6; min-height:32px; padding:4px 12px; margin:0; font-size:.82rem }
+body:has(#removeFile[hidden]) .view .removeHere { display:none }

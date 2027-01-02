@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Live Studio camera",
+  "version": "1.1.1",
+  "description": "Use your Live Studio picture and voice as the camera and microphone in browser calls.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html" },
+  "content_scripts": [
+    { "matches": ["https://meet.google.com/*", "https://*.zoom.us/*", "https://web.whatsapp.com/*", "https://teams.microsoft.com/*", "https://teams.live.com/*", "https://www.messenger.com/*", "https://discord.com/*"],
+      "js": ["device.js"], "world": "MAIN", "run_at": "document_start", "all_frames": true },
+    { "matches": ["https://meet.google.com/*", "https://*.zoom.us/*", "https://web.whatsapp.com/*", "https://teams.microsoft.com/*", "https://teams.live.com/*", "https://www.messenger.com/*", "https://discord.com/*"],
+      "js": ["bridge.js"], "run_at": "document_start", "all_frames": true }
+  ]
+}

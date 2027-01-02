@@ -1,0 +1,510 @@
+.ws .rail { display:flex; gap:4px; padding:8px 6px; background:var(--surface); border-right:1px solid var(--line); overflow:auto }
+.ws .rail button { border:0; background:none; padding:10px 4px; font-size:.8rem; font-weight:600; flex:none }
+.ws .rail [aria-selected=true] { background:var(--blue); color:var(--on-blue) }
+.ws .pane h2 { margin:0 0 10px; font-size:1.1rem } .ws .tools > h1,.ws .tools > p,.ws .tools > h2 { display:none }
+.ws .canvas { display:contents }
+.ws .topbar { grid-area:top; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line) }
+.ws .topbar .drop { margin:0; flex:0 1 auto; min-height:0; flex-direction:row; padding:4px 8px; background:none } .ws .drop .hint,.ws .drop strong { display:none }
+.ws .topbar .toolbar { margin:0 0 0 auto }
+.ws .view { grid-area:view; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:safe center; overflow:auto; min-height:0; padding:12px; background:var(--sunk) }
+.ws .view > p { margin:0 } .ws .view #video,.ws .view #photo,.ws .view #pick,.ws .view #stage { max-width:100%; max-height:calc(100vh - 430px) !important; min-height:0 }
+.ws .view:has(#stage:not([hidden])) #video { display:none }
+.ws:has(#frames:not([hidden])):has(#areaBox:not([hidden])) .view #video,.ws:has(#frames:not([hidden])):has(#areaBox:not([hidden])) .view #stageWrap { display:none }
+.ws #stageWrap { background:none; max-width:100%; max-height:100% }
+.ws .view:has(#video[hidden]):has(#areaBox[hidden]):has(#stage[hidden])::before { content:"Choose or drop a photo or video to start"; color:var(--slate); font-size:1.1rem }
+.ws .results { position:absolute; inset:0; overflow:auto; padding:12px; background:var(--sunk); text-align:center; z-index:4 }
+.ws .results:has(#result:empty) { display:none } .ws .results video,.ws .results img { display:block; margin:8px auto; max-width:100%; max-height:calc(100vh - 500px) }
+.ws .under { grid-area:under; padding:4px 12px; border-top:1px solid var(--line); min-width:0 } .ws #bar { position:static; margin:0 }
+.ws .transport { display:flex; align-items:center; gap:10px } .ws .transport:has(#frames[hidden]) { display:none }
+.ws .transport #frames { flex:1; display:flex; align-items:center; gap:8px; min-width:0 } .ws #frames #seek { flex:1; width:auto } .ws #frames button { white-space:nowrap }
+#play { min-width:80px; background:var(--blue); border-color:var(--blue); color:var(--on-blue) }
+.ws #filmstrip { display:none; position:absolute; left:0; right:0; bottom:100%; max-height:240px; overflow:auto; padding:8px 12px; background:var(--surface); border-top:1px solid var(--line); z-index:5 }
+.ws.showFrames #filmstrip { display:block } .ws .under { position:relative }
+.ws .dock { grid-area:dock; overflow:auto; max-height:190px; padding:4px 12px; border-top:1px solid var(--line) } .ws .dock:has(#timeline[hidden]) { display:none }
+.ws #layerBox:not([hidden]) { display:contents }
+.ws .inspector { grid-area:side; overflow:auto; min-height:0; border-radius:0; border-width:0 0 0 1px }
+.ws .needsVideo { display:none } .ws:has(#videoActions[hidden]) .needsVideo { display:block } .ws:has(#videoActions[hidden]) .videoTool { display:none }
+.ws .tools .drop,.ws .pane .row { display:flex; flex-wrap:wrap; gap:6px }
+@media (min-width:901px) {
+  .studio.ws { display:grid; height:calc(100vh - 62px); min-height:0; overflow:hidden;
+    grid-template-columns:84px 300px minmax(0,1fr) 270px; grid-template-rows:auto minmax(160px,1fr) auto auto;
+    grid-template-areas:"rail tools top top" "rail tools view side" "rail tools under side" "rail tools dock side" }
+  .ws .rail { grid-area:rail; flex-direction:column } .ws .tools { grid-area:tools; overflow:auto; min-height:0; padding:14px }
+  .ws:has(#layerBox[hidden]) { grid-template-columns:84px 300px minmax(0,1fr) 0 }
+}
+@media (max-width:900px) {
+  .studio.ws { display:flex; flex-direction:column }
+  .ws .topbar { order:1 } .ws .view { order:2; height:42vh; flex:none } .ws .view #video,.ws .view #photo,.ws .view #pick,.ws .view #stage { max-height:38vh !important }
+  .ws .under { order:3 } .ws .dock { order:4 } .ws .rail { order:5; position:sticky; bottom:0; z-index:6; border-top:1px solid var(--line) } .ws .tools { order:6 } .ws .inspector { order:7 }
+  .ws #frames { flex-wrap:wrap }
+}
+.ws .work,.ws .tools > #videoActions { display:none }
+.ws .pane { min-width:0 } .ws .pane input,.ws .pane select,.ws .pane textarea { max-width:100% }
+.ws .pane .addbar #textValue { min-width:0; flex:1 1 100% } .ws .pane .addbar label { min-width:0 } .ws .pane .addbar input[type=file] { width:100% }
+.ws .dock { max-height:150px } .ws .view #video,.ws .view #photo,.ws .view #pick,.ws .view #stage { max-height:calc(100vh - 400px) !important }
+@media (max-width:900px) { .ws .topbar,.ws .under,.ws .dock,.ws .view,.ws .tools,.ws .rail { min-width:0; max-width:100vw; box-sizing:border-box } .ws .topbar .toolbar { margin:0; flex-wrap:wrap } .ws .view #video,.ws .view #photo,.ws .view #pick,.ws .view #stage { max-height:38vh !important } }
+.studio.ws:has(#frames[hidden]):has(#stage:not([hidden])) #spotToggle { display:block }
+.studio.ws:has(#frames[hidden]):has(#stage:not([hidden])):has(#spotMode:not(:checked)) #areaBox { display:none }
+.studio.ws:has(#frames[hidden]):has(#stage:not([hidden])):has(#spotMode:checked) #stageWrap { display:none }
+.ws #areaBox { text-align:center } .ws #areaBox > p,.ws #areaBox details { margin:4px 0; font-size:.85rem }
+.ws .rail button { display:flex; flex-direction:column; align-items:center; gap:4px }
+/* One scrubber for video: it sits on its own row, lined up with the timeline tracks */
+.ws .transport { flex-wrap:wrap } .ws .transport #frames:not([hidden]) { display:contents }
+.ws .transport #frames #seek { order:9; flex:none; width:100% }
+.ws:has(#timeline:not([hidden])) .transport #frames #seek { width:calc(100% - 7em - 17px); margin-left:calc(7em + 17px) }
+.ws #time { min-width:4.5em; font-variant-numeric:tabular-nums } .ws .transport > button:last-child { margin-left:auto }
+.ws:has(#frames:not([hidden])) .dock #timeline > .line:first-child { display:none }
+.ws .view #video,.ws .view #photo,.ws .view #pick,.ws .view #stage { max-height:calc(100vh - 420px) !important }
+@media (max-width:900px) { .ws .rail { justify-content:space-around } .ws .rail button { flex:1; min-width:0; padding:8px 2px; font-size:.72rem } .ws .view #video,.ws .view #photo,.ws .view #pick,.ws .view #stage { max-height:38vh !important } }
+.ws .prompter .ask { margin:0 0 8px } .ws .prompter #ask { min-height:96px }
+.ws .prompter #manual { font-size:.9rem } .ws .pane { border-top:1px solid var(--line); margin-top:10px; padding-top:12px }
+@media (max-width:900px) { .ws .tools { order:4 } .ws .rail { order:5 } .ws .dock { order:3 } }
+/* Frames: a horizontal strip in its own row, scrolled sideways */
+.ws.showFrames .transport #filmstrip { position:static; order:10; width:100%; min-width:0; max-height:none; overflow:visible; padding:0; border:0; background:none }
+.ws #filmstrip .strip { padding:2px 0; overflow-x:auto } .ws #filmstrip .strip img { height:44px } .ws #filmstrip .strip button { min-height:0; font-size:11px; padding:1px }
+.ws #filmstrip .hint { margin:0; font-size:.75rem } .ws #filmstrip .strip:empty { display:none }
+.ws.showFrames:has(#frames:not([hidden])) .view #video,.ws.showFrames:has(#frames:not([hidden])) .view #pick,.ws.showFrames:has(#frames:not([hidden])) .view #stage { max-height:max(170px, calc(100vh - 560px)) !important }
+.ws .dock { max-height:110px }
+@media (min-width:901px) { .studio.ws { grid-template-rows:auto minmax(150px,1fr) auto auto } }
+
+/* Conversation above the prompt */
+.thread { display:flex; flex-direction:column; gap:8px; max-height:34vh; overflow:auto; margin-bottom:8px }
+.thread .say { max-width:90%; padding:8px 12px; border-radius:12px; overflow-wrap:anywhere }
+.thread .me { align-self:flex-end; background:var(--blue); color:var(--on-blue) } .thread .them { align-self:flex-start; background:var(--sunk) }
+.about { color:var(--slate); font-size:.82rem; margin:6px 0 } .ask.started .tries { display:none }
+.ws #note.inThread { display:none }
+
+/* The whole picture always fits the space it has */
+.studio.ws.ws .view { container-type:size; overflow:hidden }
+.studio.ws.ws .view :is(#video#video#video,#photo,#pick,#stage):not([style*="width"]) { max-height:calc(100cqh - 24px) !important; max-width:100% }
+.studio.ws.ws .view:has(#areaBox:not([hidden])) { overflow:auto }
+
+/* One time scale: slider, frames and layer tracks share the same left edge */
+.ws:has(#timeline:not([hidden])) .transport #filmstrip { margin-left:calc(7em + 17px); width:calc(100% - 7em - 17px) }
+.ws #filmstrip .strip:first-of-type > button { flex:1 1 0; min-width:44px } .ws #filmstrip .strip:first-of-type { display:flex }
+.ws #filmstrip .strip:first-of-type img { width:100%; object-fit:cover }
+@media (max-width:900px) { .studio.ws.ws .view { container-type:normal } .studio.ws.ws.ws .view :is(#video,#photo,#pick,#stage):not([style*="width"]) { max-height:38vh !important } }
+
+/* Arrangement from the approved picture */
+.chips { display:flex; flex-direction:column; align-items:flex-start; gap:6px }
+.chips .tries { flex-direction:column; align-items:flex-start; margin:0 }
+.ws .prompter .ask { border:0; box-shadow:none; padding:0 } .ws .prompter #askGo { align-self:flex-start }
+.ws .transport #filmstrip { order:-1 !important }
+.ws #filmstrip .strip ~ .strip { display:none } .ws.everyFrame #filmstrip .strip ~ .strip { display:flex }
+@media (min-width:901px) {
+  .studio.ws.ws { grid-template-columns:320px minmax(0,1fr) 270px; grid-template-rows:auto minmax(150px,1fr) auto auto;
+    grid-template-areas:"tools top top" "tools view side" "tools under side" "tools dock side" }
+  .studio.ws.ws .tools { grid-area:tools; padding-bottom:80px }
+  .studio.ws.ws .rail { grid-area:auto; grid-column:1; grid-row:4; align-self:end; z-index:3; flex-direction:row; justify-content:space-around; border-top:1px solid var(--line) }
+  .studio.ws.ws:has(#layerBox[hidden]), .studio.ws.ws.noLayers { grid-template-columns:320px minmax(0,1fr) 0 }
+}
+.studio.ws.noLayers .inspector { display:none }
+
+/* Zoomed: keep the picture's true shape and scroll inside the preview */
+.studio.ws.ws .view #stageWrap > #stage#stage[style*="width"] { max-height:none !important; max-width:none !important; height:auto }
+.studio.ws.ws .view #stageWrap { max-height:100%; overflow:auto; align-items:flex-start }
+
+/* Empty editor: a slim upload bar. Phones: every part spans the width. */
+.studio.ws.ws .topbar .drop.drop { flex-direction:row; min-height:0; margin:0; background:none; text-align:left }
+@media (max-width:900px) {
+  .studio.ws.ws .topbar,.studio.ws.ws .view,.studio.ws.ws .rail,.studio.ws.ws .tools { align-self:stretch; width:auto; max-width:100%; box-sizing:border-box }
+  .studio.ws.ws .topbar .drop.drop { max-width:100%; box-sizing:border-box }
+}
+@media (max-width:900px) { .studio.ws.ws .rail { position:static } }
+
+/* Step playback */
+.plan { padding:8px 12px; border:1px solid var(--line); border-radius:12px; font-size:.88rem; flex:none }
+.plan ol { margin:0 0 6px; padding-left:20px } .plan li { padding:2px 4px; border-radius:6px; color:var(--slate) }
+.plan li.now { background:color-mix(in srgb,var(--blue) 14%,transparent); color:var(--ink); font-weight:600 }
+.plan li.did { color:var(--ink) } .plan li.did::after { content:" ✓" } .plan li.failed { color:var(--bad) } .plan li.failed::after { content:" ✕" }
+.plan button { margin-left:8px; min-height:30px; padding:2px 10px }
+.playShot { position:fixed; z-index:20; border-radius:8px; cursor:pointer }
+#timeline .bar { animation:slidein .5s ease-out } @keyframes slidein { from { transform:translateX(-24px); opacity:0 } }
+@media (prefers-reduced-motion:reduce) { #timeline .bar { animation:none } }
+
+/* Phones: the prompt sits right under the picture, so you see both while typing */
+@media (max-width:900px) {
+  .studio.ws.ws .view { height:32vh } .studio.ws.ws .rail { order:3 } .studio.ws.ws .tools { order:4 }
+  .studio.ws.ws .under { order:5 } .studio.ws.ws .dock { order:6 } .studio.ws.ws .view :is(#video#video#video,#photo,#pick,#stage):not([style*="width"]) { max-height:30vh !important }
+}
+/* The picture stays on screen while the rest scrolls under it */
+@media (max-width:900px) {
+  body:has(.studio.ws) > :is(nav,header) { position:static }
+  .studio.ws.ws { overflow:visible; height:auto } .studio.ws.ws .view { position:sticky; top:0; z-index:8; background:var(--sunk) }
+}
+
+/* Export results: the Download link always stays on screen */
+.studio.ws.ws .results a[download] { position:sticky; bottom:0; z-index:2; display:block; width:fit-content; margin:8px auto 0; padding:10px 22px; border-radius:8px; background:var(--blue); color:var(--on-blue); font-weight:600 }
+.studio.ws.ws .results video,.studio.ws.ws .results img { max-height:calc(100cqh - 130px) }
+.studio.ws.ws .results br { display:none }
+@media (max-width:900px) { .studio.ws.ws .results video,.studio.ws.ws .results img { max-height:16vh } }
+/* One playback row (play, step, time, scrubber), then frames, then layer tracks */
+.ws .transport { flex-wrap:wrap; row-gap:4px } .ws .transport > button:last-child { order:3; margin-left:0 }
+.ws .transport #frames #seek, .ws:has(#timeline:not([hidden])) .transport #frames #seek { order:2; flex:1 1 120px; width:auto; margin:0 }
+.ws .transport #filmstrip { order:4 !important }
+/* Once a conversation starts, the examples make room for it */
+.prompter:has(.thread > *) .tries, .prompter:has(.thread > *) > button { display:none }
+.ws .thread { max-height:26vh } .ws #account { font-size:.8rem; margin:4px 0 }
+@media (max-width:900px) { .ws .transport #frames #seek { flex-basis:100% !important } }
+/* Resizable layer tracks */
+.ws .grip { position:sticky; top:0; z-index:3; height:12px; margin:0 -12px; cursor:ns-resize; touch-action:none; background:var(--surface) }
+.ws .grip::after { content:""; display:block; width:48px; height:4px; margin:4px auto; border-radius:2px; background:var(--slate); opacity:.6 }
+@media (min-width:901px) {
+  .ws .dock { height:auto; max-height:var(--dock,150px); padding-top:0 }
+  .ws .dock:has(#rows > :nth-child(3)) { height:var(--dock,150px) }
+  .ws.showFrames:has(#frames) .view #video, .ws.showFrames:has(#frames) .view #pick, .ws.showFrames:has(#frames) .view #stage { max-height:max(120px, calc(100vh - 360px - var(--dock,150px))) !important }
+}
+@media (max-width:900px) { .ws .grip { display:none } }
+/* Layers are chosen in the timeline or on the picture; the right side only holds settings */
+.ws .inspector #layerList, .ws .inspector #noLayers { display:none !important }
+.ws .inspector:has(#props[hidden])::after { content:"Tap a layer in the picture or the timeline to change it."; color:var(--slate); font-size:.9rem }
+.ws #timeline .line { grid-template-columns:9em minmax(0,1fr) }
+.ws .who { display:flex; align-items:center; gap:6px; min-width:0 } .ws .who input { flex:none } .ws .who button { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.ws #timeline.still .track, .ws #timeline.still > .line:first-child { display:none }
+.ws:has(#timeline:not([hidden])) .transport #filmstrip { margin-left:calc(9em + 17px); width:calc(100% - 9em - 17px) }
+/* The all-in-one prompt box */
+.composer { display:flex; gap:6px; align-items:center; margin-top:6px } .composer #askGo { margin-left:auto; align-self:auto !important }
+.ws .composer button { min-height:34px; padding:4px 10px; font-size:.85rem }
+.attached { display:flex; flex-wrap:wrap; gap:6px; order:4 } .ws .attached button { min-height:26px; padding:1px 8px; font-size:.78rem; border-radius:99px; max-width:100%; overflow:hidden; text-overflow:ellipsis }
+.ws .ask > .composer { order:6 }
+.pinCover { position:absolute; inset:0; z-index:5; cursor:crosshair }
+/* Safe zones: shaded where app buttons and captions sit on a tall ad */
+.safeBox { position:fixed; pointer-events:none; z-index:6; box-sizing:border-box; border-style:solid; border-color:#f3333355; border-width:0 }
+.safeBox::before { content:""; position:absolute; left:6%; right:6%; top:14%; bottom:35%; border:2px dashed #fff; box-shadow:0 0 0 1px #000, 0 0 0 100vmax #f3333340; }
+.safeBox { overflow:hidden } .safeBox span { position:absolute; left:6%; right:6%; bottom:4px; font-size:.75rem; color:#fff; background:#000c; padding:3px 6px; text-align:center }
+.toolbar [aria-pressed=true] { outline:2px solid #0bd }
+/* With a tool open, the prompt box stays put and only the tool below it scrolls */
+@media (min-width:901px) {
+  .studio.ws.ws .tools:has(.pane:not([hidden])) { display:flex; flex-direction:column; overflow:hidden }
+  .studio.ws.ws .tools:has(.pane:not([hidden])) .prompter { flex:none; max-height:60%; overflow:auto }
+  .studio.ws.ws .tools:has(.pane:not([hidden])) .prompter > :not(.ask, .simpleRow) { display:none }
+  .studio.ws.ws .tools .pane:not([hidden]) { flex:1; min-height:0; overflow:auto }
+}
+.studio.ws.ws .view .safeToggle { position:absolute; top:8px; right:8px; z-index:7; font-size:.82rem }
+.safeToggle[aria-pressed=true] { outline:2px solid #0bd }
+.exportCheck { position:absolute; inset:auto 12px 12px; z-index:9; padding:12px; background:var(--surface); border:2px solid #d97706; border-radius:12px }
+.exportCheck p { margin:6px 0 } .exportCheck button { margin-right:8px }
+/* Phone: a short top bar, then the picture, then the prompt box; tool tabs stay at the bottom */
+@media (max-width:900px) {
+  .studio.ws.ws .toolbar > label, .studio.ws.ws .toolbar > button:not(#undoLayer, #redoLayer) { display:none }
+  .studio.ws.ws .toolbar { flex-wrap:nowrap } .studio.ws.ws .toolbar .export button { font-size:.82rem; padding:8px 10px }
+  .studio.ws.ws .tools { order:3; padding:10px 12px } .studio.ws.ws .under { order:4 } .studio.ws.ws .dock { order:5 }
+  .studio.ws.ws .rail { order:6; position:sticky; bottom:0; z-index:9; background:var(--surface) }
+  .studio.ws.ws .prompter { display:flex; flex-direction:column; gap:6px } .studio.ws.ws .prompter .ask { order:-1 }
+  .studio.ws.ws .view { height:36vh }
+}
+
+/* The big "empty editor" drop box must not stretch the top bar. */
+.studio.ws.ws .topbar .drop.drop.drop { min-height:0 !important; flex-direction:row !important; justify-content:flex-start !important; border:0; background:none !important }
+
+/* Tap to fix */
+.fixer { width:min(1100px,96vw); max-height:92vh; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--ink) }
+.fixer[open] { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:16px }
+.fixView { display:grid; place-items:center; background:var(--sunk); border-radius:12px; min-width:0 }
+.fixView canvas { max-width:100%; max-height:80vh; touch-action:none; cursor:crosshair }
+.fixSide { display:flex; flex-direction:column; gap:8px; overflow:auto }
+@media (max-width:900px) { .fixer[open] { grid-template-columns:1fr } .fixView canvas { max-height:45vh } }
+.sceneView { grid-auto-flow:row; gap:8px; padding:8px; overflow:auto } .sceneView img,.sceneView video { max-width:100%; max-height:40vh } .sceneView canvas { max-height:40vh } .sceneView [hidden] { display:none }
+
+/* One-line top bar: the file box gives way first, the buttons keep their size */
+@media (min-width:901px) {
+  .studio.ws.ws .topbar { flex-wrap:nowrap }
+  .studio.ws.ws .topbar .drop.drop.drop { flex:1 1 0; min-width:0; overflow:hidden }
+  .studio.ws.ws .topbar .drop input { min-width:0; max-width:100% }
+  .studio.ws.ws .topbar .toolbar { flex:none; flex-wrap:nowrap; white-space:nowrap }
+}
+/* Picture tools sit on the preview */
+.studio.ws.ws .view .fixToggle { position:absolute; top:8px; right:8px; z-index:7; font-size:.82rem }
+.studio.ws.ws .view .safeToggle { top:56px }
+body:has(#removeFile[hidden]) .studio.ws .fixToggle { display:none }
+/* Saved projects drop down from the top menu */
+.appbar #myProjects { position:relative }
+.appbar #myProjects .shelfPanel { position:absolute; top:100%; left:0; z-index:30; box-sizing:border-box; width:min(420px,90vw); max-height:70vh; overflow:auto; padding:10px 14px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:0 8px 24px #0002 }
+.appbar #myProjects ul { max-height:none; padding-left:18px }
+@media (max-width:600px) { .appbar #myProjects { position:static } .appbar #myProjects .shelfPanel { left:5vw; top:auto } }
+/* Simple view: upload, prompt, preview, export. "Show all tools" brings back the rest. */
+.ws .simpleRow { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 } .ws .simpleRow button { font-size:.82rem }
+.ws:not(.simple) .guidedStart { display:none }
+.studio.ws.simple :is(#markBox, .prompter p:has(> #mark), .prompter p:has(> #applyMarks), .prompter p:has(> #whole), .prompter > p.hint, .prompter .videoOnly, #marks, .inspector, #manual, p:has(> #choose), #spotToggle, .fixToggle, .toolbar > label, .toolbar > button:not(#undoLayer, #redoLayer)) { display:none !important }
+.studio.ws.simple:not(:has(.pane:not([hidden]))) .rail { display:none }
+@media (min-width:901px) { .studio.ws.ws.simple { grid-template-columns:320px minmax(0,1fr) 0 } }
+/* The small bar for a tapped word or logo */
+.ws .layerBar { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; padding:6px 8px; background:var(--surface); border-bottom:1px solid var(--line) }
+.ws .layerBar[hidden] { display:none }
+/* One Undo on screen: the top one */
+.ws .chatUndo { display:none !important }
+.ws .layerBar button { min-height:36px; padding:6px 10px; font-size:.85rem } .ws .layerBar input { min-width:0; width:14em }
+.studio.ws.simple.layerPanel #layerBox .inspector { display:block !important }
+@media (min-width:901px) { .studio.ws.ws.simple.layerPanel { grid-template-columns:320px minmax(0,1fr) 270px } }
+/* Phone: the bar docks at the bottom of the screen, in reach of the thumb and clear of the picture */
+@media (max-width:900px) { .ws .layerBar { position:fixed; left:0; right:0; bottom:0; z-index:20; padding-bottom:calc(6px + env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--line) } }
+/* Replies get the height of the left panel; the prompt box sits under them, like a chat */
+.ws .thread:empty { display:none }
+.ws .thread .say { flex:none; line-height:1.45 }
+.ws .prompter:has(.thread > *) #ask { min-height:64px }
+@media (min-width:901px) {
+  .studio.ws.ws .tools:not(:has(.pane:not([hidden]))) { display:flex; flex-direction:column }
+  .studio.ws.ws .tools:not(:has(.pane:not([hidden]))) .prompter { flex:1; min-height:0; display:flex; flex-direction:column; overflow:auto }
+  .studio.ws.ws .prompter > * { flex:none }
+  .studio.ws.ws .tools:not(:has(.pane:not([hidden]))) .prompter > .thread:not(:empty) { flex:1 1 0; min-height:180px; max-height:none; overflow:auto }
+}
+@media (max-width:900px) { .studio.ws.ws .prompter .thread { max-height:50vh } }
+@media (min-width:901px) { .studio.ws.ws.simple .tools:not(:has(.pane:not([hidden]))) { padding-bottom:14px } }
+/* The Attach menu; it replaces the two separate buttons under the box */
+.ws .simpleRow { display:none }
+.plusMenu { position:fixed; z-index:40; display:flex; flex-direction:column; min-width:210px; max-height:calc(100vh - 16px); overflow:auto; padding:6px; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 32px #0003 }
+.plusMenu[hidden],.plusMenu button[hidden] { display:none } .plusMenu strong { padding:8px 10px 2px; font-size:.75rem; font-weight:600; color:var(--slate) } .plusMenu strong[hidden] { display:none } .plusMenu hr { width:100%; margin:6px 0; border:0; border-top:1px solid var(--line) }
+.plusMenu button { border:0; background:none; text-align:left; justify-content:flex-start; box-shadow:none; min-height:38px }
+.plusMenu button:hover,.plusMenu button:focus-visible { background:var(--sunk) }
+.plusMenu button { display:flex; align-items:center; gap:10px; flex:none; min-height:34px; padding:4px 10px; font-weight:500 } .plusMenu button[hidden] { display:none } .plusMenu button svg { color:var(--slate); flex:none }
+.ws .fillHint { margin:4px 0 0; font-size:.8rem; color:var(--slate) }
+/* The prompt box is pinned to the bottom of the left panel; replies fill the space above it */
+.studio.ws.simple .sceneButton { display:none }
+@media (min-width:901px) {
+  .studio.ws.ws.simple .tools:not(:has(.pane:not([hidden]))) .prompter { overflow:auto }
+  .studio.ws.ws.simple .tools:not(:has(.pane:not([hidden]))) .prompter > * { order:1 }
+  .studio.ws.ws.simple .tools:not(:has(.pane:not([hidden]))) .prompter > .ask { order:2; margin:auto 0 0; position:sticky; bottom:0; background:var(--surface); padding-top:8px }
+}
+/* Phone: the latest reply sits just above the prompt box; scroll it to read earlier ones */
+@media (max-width:900px) {
+  .studio.ws.ws .prompter .thread:not(:empty) { order:-2; flex:none; min-height:0; max-height:52px; overflow:auto; margin:0 }
+  .studio.ws.ws .prompter:has(.thread > *) #ask { min-height:56px; height:56px }
+}
+/* The chat already shows the status message, so the copy under the preview is not shown twice.
+   It stays readable by screen readers, and appears again whenever the chat is out of sight. */
+.studio.ws:has(.tools .thread > *):not(:has(.tools .pane:not([hidden]))) #note { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+/* Frame pictures and layer bars come out only with "All settings" */
+.studio.ws.simple:not(.layerPanel) .dock { display:none !important }
+@media (min-width:901px) { .ws .topbar .layerBar { flex:1 1 0; min-width:0; align-self:center; padding:0 8px; border:0; background:none } }
+/* One line in the top bar: compact buttons, and the file picker gives up room first */
+@media (min-width:901px) {
+  .studio.ws.ws .topbar .layerBar { flex:1 0 auto; flex-wrap:nowrap; padding:0 4px }
+  .studio.ws.ws .topbar .layerBar button { padding:4px 8px; font-size:.8rem; white-space:nowrap }
+  .studio.ws.ws .topbar:has(.layerBar:not([hidden])) { flex-wrap:nowrap }
+  .studio.ws.ws .topbar:has(.layerBar:not([hidden])) #drop { flex:0 1 230px; min-width:110px; overflow:hidden }
+  .studio.ws.ws .topbar:has(.layerBar:not([hidden])) #drop input { max-width:100% }
+}
+/* A narrower laptop has no room beside the other buttons, so they take one slim line of their own */
+@media (min-width:901px) and (max-width:1279px) {
+  .studio.ws.ws .topbar:has(.layerBar:not([hidden])) { flex-wrap:wrap }
+  .studio.ws.ws .topbar:has(.layerBar:not([hidden])) .layerBar { order:9; flex:1 0 100% }
+}
+
+/* Full editor: the prompt box stays at the bottom of the left panel, with a slim button row */
+@media (min-width:901px) {
+  .studio.ws.ws:not(.simple) .tools:not(:has(.pane:not([hidden]))) .prompter { display:flex; flex-direction:column; flex:1; min-height:0; overflow:auto; padding-bottom:0 }
+  .studio.ws.ws:not(.simple) .prompter > * { order:1 }
+  .studio.ws.ws:not(.simple) .tools .prompter > .thread { display:flex; order:2; flex:1 0 auto; min-height:0; max-height:none; margin:0 }
+  .studio.ws.ws:not(.simple) .prompter > :is(.chips, .about) { order:3 }
+  .studio.ws.ws:not(.simple) .prompter > .ask { order:4; flex:none; min-height:0; margin:0; position:sticky; bottom:0; z-index:2 }
+}
+.studio.ws.ws:not(.simple) .prompter > .ask { padding:6px 8px 8px; border:1px solid var(--line); border-radius:18px; background:var(--surface); box-shadow:none }
+.studio.ws.ws:not(.simple) .prompter > .ask:focus-within { border-color:var(--blue) }
+.studio.ws.ws:not(.simple) .prompter #ask { field-sizing:content; height:auto !important; min-height:40px !important; max-height:140px; padding:9px 6px; border:0; background:none; box-shadow:none; outline:0; resize:none }
+.studio.ws.ws:not(.simple) .composer { gap:6px; margin-top:0; flex-wrap:nowrap }
+.studio.ws.ws:not(.simple) .composer button { flex:none; width:32px; height:32px; min-height:32px; padding:0; border-radius:99px; display:inline-flex; align-items:center; justify-content:center }
+/* Round icon buttons; their words stay readable to screen readers */
+.studio.ws.ws:not(.simple) .composer :is(.plus, .spotPick) { font-size:0 }
+.studio.ws.ws:not(.simple) .composer .plus::before { content:"＋"; font-size:1rem }
+.studio.ws.ws:not(.simple) .composer .spotPick::before { content:"◎"; font-size:1.05rem }
+.studio.ws.ws:not(.simple) .composer #askGo { width:auto; padding:0 14px; margin-left:auto; white-space:nowrap; align-self:center !important }
+/* Thumbnails in the Projects list */
+#myProjects .projectShot { display:block; width:100%; max-height:120px; object-fit:contain; margin:8px 0 6px; border-radius:8px; background:var(--sunk) }
+#myProjects ul { list-style:none; padding:0 !important } #myProjects li { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px; margin-bottom:8px; border:1px solid var(--line); border-radius:12px; font-size:.78rem; color:var(--slate) }
+#myProjects li input { flex:1 1 180px; min-width:0 } #myProjects li .projectShot { width:96px; height:64px; margin:0; object-fit:cover } #myProjects li button { min-height:30px; padding:3px 10px; font-size:.8rem }
+/* Sizes and sharing: a menu beside Download */
+.ws .sizesMenu { position:relative; margin:0; padding:0; border:0 }
+.ws .sizesMenu > summary { padding:8px 12px; border:1px solid var(--line); border-radius:10px; font-weight:600; white-space:nowrap; cursor:pointer }
+.ws .sizesMenu > div { position:absolute; right:0; top:calc(100% + 6px); z-index:40; box-sizing:border-box; width:min(340px,88vw); max-height:60vh; overflow:auto; padding:8px 14px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.25) }
+.studio.ws.simple .sizesMenu { display:none }
+/* Audio and Captions work on video only: dimmed for photos, still there to find */
+.ws:has(#videoActions[hidden]) .rail button:is([data-video]) { opacity:.45 }
+@media (max-width:900px) { .ws .sizesMenu > div { position:fixed; left:6vw; right:6vw; top:auto; width:auto; margin-top:6px } }
+.ws .sizesMenu > div, .ws .sizesMenu > div * { white-space:normal }
+.ws .sizesMenu > div p { margin:6px 0; line-height:2.6 }
+.ws .sizesMenu > div input { box-sizing:border-box; max-width:100% }
+
+/* Offered on a fresh editor, so it must not be tucked inside a tab. */
+.studio .restoreRow { display:block !important; padding:0 0 8px }
+.studio .restoreRow:has(> [hidden]) { display:none !important }
+
+/* The picture keeps one size while you work. Messages, thumbnails and layer tracks have fixed room and scroll inside it. */
+@media (min-width:901px) {
+  body:has(#removeFile:not([hidden])) .studio.ws.ws.ws .under { height:56px; box-sizing:border-box; overflow:auto }
+  body:has(#removeFile:not([hidden])) .studio.ws.ws.ws:has(#frames:not([hidden])) .under { height:104px }
+  body:has(#removeFile:not([hidden])) .studio.ws.ws.ws .dock { display:block; box-sizing:border-box; height:var(--dock,150px); max-height:38vh; overflow:auto }
+  body:has(#removeFile:not([hidden])) .studio.ws.ws.ws .topbar { min-height:72px; box-sizing:border-box }
+}
+@media (min-width:901px) and (min-height:801px) {
+  body:has(#removeFile:not([hidden])) .studio.ws.ws.ws:has(#frames:not([hidden])) .under { height:190px }
+}
+/* The frame list stays under the video on every screen and in both views, so it always gets its room. */
+@media (min-width:901px) {
+  body:has(#removeFile:not([hidden])) .studio.ws.ws.ws:has(#frames:not([hidden])) .under { height:auto; max-height:190px }
+}
+
+/* Frame thumbnails show the whole picture, not a stretched close-up. */
+.ws #filmstrip .strip:first-of-type img { object-fit:contain; background:#000 }
+.ws:not(.everyFrame) #filmstrip .hint { display:none }
+
+/* Full editor on narrow screens: playback and the frame list come straight after the video, tools after them */
+@media (max-width:900px) {
+  .studio.ws.ws.ws:not(.simple) .view { order:2 }
+  .studio.ws.ws.ws:not(.simple) .under { order:3 }
+  .studio.ws.ws.ws:not(.simple) .dock { order:4 }
+  .studio.ws.ws.ws:not(.simple) .tools { order:5 }
+  .studio.ws.ws.ws:not(.simple) .inspector { order:6 }
+}
+
+/* Uploaded files, listed inside the prompt box */
+.ws .prompter .ask > .attached:not(:empty) { display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 4px; max-height:132px; overflow:auto }
+.fileCard { display:flex; align-items:center; gap:7px; max-width:100%; padding:4px 4px 4px 5px; border:1px solid var(--line); border-radius:12px; background:var(--sunk) }
+.fileCard :is(img,video,span) { width:34px; height:34px; flex:none; border-radius:7px; object-fit:cover; background:var(--surface); display:grid; place-items:center }
+.fileCard small { min-width:0; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.78rem }
+.ws .fileCard button { flex:none; width:24px; height:24px; min-height:24px; padding:0; border:0; border-radius:99px; background:none; box-shadow:none }
+.ws .prompter .ask > .attached:not(:empty) { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; max-height:none; flex:none }
+.ws .attached .fileCard { flex:none; flex-direction:column; position:relative; gap:3px; width:74px; padding:5px }
+.ws .attached .fileCard :is(img,video,span) { width:62px; height:44px }
+.ws .attached .fileCard small { max-width:62px }
+.ws .attached .fileCard button { position:absolute; top:2px; right:2px; width:20px; height:20px; min-height:20px; background:var(--surface); font-size:.65rem }
+@media (max-width:700px) { .ws.ws #timeline { width:100%; min-width:0 } .ws.ws #timeline .line { grid-template-columns:6em minmax(160px,1fr); width:100% } }
+
+.zoomRow { display:flex; gap:8px; align-items:center; font-size:.74rem; max-width:220px }
+#timeline #rows { overflow-x:auto }
+.ws.ws #timeline #rows .line { width:calc(var(--zoom, 1) * 100%) }
+.ws.ws #timeline #rows .who { position:sticky; left:0; z-index:3; background:var(--surface, Canvas) }
+
+/* Layer settings: even action buttons and clearer section breaks. */
+.ws.ws .inspector .actions { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+.ws.ws .inspector .actions button { width:100%; margin:0; min-height:34px }
+.ws.ws .inspector #props h4 { margin:20px 0 10px; padding-top:16px; border-top:1px solid #8883; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase }
+.ws.ws .inspector :is(input:not([type=checkbox], [type=range], [type=color]), select, textarea) { border-radius:8px }
+
+.ws.ws.ws .inspector #props .actions { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:6px }
+.ws.ws.ws .inspector #props .actions > button { grid-column:auto !important; width:100%; min-width:0 }
+
+/* Layer rows in the bottom timeline, for photos and videos. */
+.ws.ws #timeline .line { grid-template-columns:16em minmax(0,1fr) }
+.ws.ws:has(#timeline:not([hidden])) .transport #filmstrip { margin-left:calc(16em + 17px); width:calc(100% - 16em - 17px) }
+.ws.ws:has(#timeline:not([hidden])) .transport #frames #seek { margin-left:0 }
+.ws.ws #timeline #rows .line { margin:0 0 4px; border:1px solid transparent; border-radius:10px; align-items:stretch }
+.ws.ws #timeline #rows .line.on { border-color:var(--blue); background:color-mix(in srgb, var(--blue) 14%, transparent) }
+.ws.ws #timeline #rows .line.drop { box-shadow:0 -2px 0 var(--blue) }
+.ws.ws #timeline.still #rows .line { width:min(100%,560px); grid-template-columns:minmax(0,1fr); background-color:var(--sunk) }
+.ws.ws #timeline.still #rows .line.on { background:color-mix(in srgb, var(--blue) 16%, var(--sunk)) }
+.ws.ws #timeline #rows .who { display:grid; grid-template-columns:34px minmax(0,1fr) 30px 30px; gap:8px; padding:4px 6px; cursor:grab }
+.ws #rows .thumb { width:34px; height:34px; display:grid; place-items:center; border-radius:7px; background:#8883 center / contain no-repeat; font-weight:700 }
+.ws #rows .line.off :is(.thumb, .who button[data-kind]) { opacity:.45 }
+.ws.ws.ws #rows .who button { min-height:30px; margin:0; border:0; background:none; box-shadow:none; color:inherit }
+.ws.ws.ws #rows .who button[data-kind] { display:block; min-width:0; padding:0; text-align:left; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.ws #rows .who button[data-kind]::after { content:attr(data-kind); display:block; font-size:.7rem; font-weight:400; opacity:.6 }
+.ws.ws.ws #rows .who .layerIcon { width:30px; padding:0; display:grid; place-items:center; opacity:.65 }
+.ws.ws.ws #rows .who .layerIcon:is(:hover, .active) { opacity:1 }
+.ws.ws.ws #rows .who button:focus-visible { outline:2px solid var(--blue) }
+.ws #rows svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+@media (max-width:700px) { .ws.ws #timeline .line { grid-template-columns:14em minmax(160px,1fr) } }
+.ws.ws #timeline #rows .track { min-height:42px; align-self:stretch }
+.ws.ws.ws #rows .track > .bar { background:color-mix(in srgb, var(--blue) 55%, transparent); border-radius:6px }
+.ws.ws.ws #rows .track > .edge { background:var(--blue); border-radius:4px }
+.ws.ws.ws #rows .track > .dot { background:#fc0 }
+/* Compact rows, so three layers show without scrolling. */
+.ws.ws #timeline #rows .line { margin:0 0 2px }
+.ws.ws.ws #rows .who { padding:1px 6px }
+.ws.ws.ws #rows .thumb { width:28px; height:28px }
+.ws.ws.ws #rows .who button { min-height:28px; height:28px }
+.ws.ws.ws #rows .who button[data-kind]::after { content:none }
+.ws.ws #timeline #rows .track { min-height:32px; height:auto }
+.ws.ws.ws #rows .track > .dot { width:10px; min-width:0; height:10px !important; min-height:0; top:11px !important; margin-left:-5px; padding:0; border-radius:2px }
+
+/* Room for at least four layers, a time ruler, slim named bars and an icon toolbar. */
+.ws.ws #timeline .line { grid-template-columns:18em minmax(0,1fr) }
+.ws.ws:has(#timeline:not([hidden])) .transport #filmstrip { margin-left:calc(18em + 17px); width:calc(100% - 18em - 17px) }
+.ws.ws #timeline #rows .line.ruler { position:sticky; top:0; z-index:4; background:var(--surface); margin:0 }
+.ws.ws #timeline #rows .ruler .track { min-height:20px; height:20px; background:none; cursor:pointer }
+.ws #rows .ruler span { position:absolute; top:0; height:100%; padding-left:4px; border-left:1px solid #8886; font-size:.68rem; line-height:20px; opacity:.7; width:auto; pointer-events:none }
+.ws.ws.ws #rows .track > .bar { top:4px; height:calc(100% - 8px); min-height:0; display:block; padding:0 14px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; font-size:.72rem; font-weight:600; line-height:22px; color:inherit; background:color-mix(in srgb, var(--blue) 26%, transparent); border:1px solid color-mix(in srgb, var(--blue) 60%, transparent) }
+.ws.ws.ws #rows .line.on .track > .bar { background:color-mix(in srgb, var(--blue) 48%, transparent) }
+.ws.ws.ws #rows .track > .edge { top:4px; height:calc(100% - 8px); min-height:0; width:6px; min-width:0; padding:0; margin-left:-3px }
+.ws.ws.ws .inspector #props .actions.icons { display:flex !important; flex-wrap:wrap; gap:4px; padding:4px; border-radius:10px; background:var(--sunk) }
+.ws.ws.ws .inspector #props .actions.icons > button:not([hidden]) { width:34px; height:34px; min-height:0; min-width:0; flex:none; padding:0; font-size:0; display:grid; place-items:center; background:none; border:0 }
+.ws.ws.ws .inspector #props .actions.icons > button:not(:disabled):hover { background:color-mix(in srgb, var(--blue) 24%, transparent) }
+.ws.ws.ws .inspector #props .actions.icons > button::before { content:""; width:18px; height:18px; background:var(--ink, currentColor); -webkit-mask:var(--icon) center / contain no-repeat; mask:var(--icon) center / contain no-repeat }
+.ws #split { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v18M8%208l-4%204%204%204M16%208l4%204-4%204%22/%3E%3C/svg%3E") }
+.ws #dup { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%209h11v11H9zM5%2015H4V4h11v1%22/%3E%3C/svg%3E") }
+.ws #front { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2019V5M6%2011l6-6%206%206%22/%3E%3C/svg%3E") }
+.ws #back { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%205v14M6%2013l6%206%206-6%22/%3E%3C/svg%3E") }
+.ws #flipLayer { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v18M8%207L3%2017h5zM16%207l5%2010h-5z%22/%3E%3C/svg%3E") }
+.ws #lockLayer { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2011h14v10H5zM8%2011V8a4%204%200%200%201%207.5-2%22/%3E%3C/svg%3E") }
+.ws #groupLayer { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204h10v10H4zM10%2010h10v10H10z%22/%3E%3C/svg%3E") }
+.ws #del { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%207h16M9%207V4h6v3M6%207l1%2013h10l1-13%22/%3E%3C/svg%3E") }
+.ws #lockLayer[title="Unlock"] { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2011h14v10H5zM8%2011V8a4%204%200%200%201%208%200v3%22/%3E%3C/svg%3E") }
+
+/* Trim handles sit inside the bar, and keyframes have their own lane under it, so neither covers the other. */
+.ws.ws.ws #rows .track { min-height:38px }
+.ws.ws.ws #rows .track > .bar { top:3px; height:22px }
+.ws.ws.ws #rows .track > .edge { top:3px; height:22px; width:10px; margin-left:0; z-index:2; cursor:ew-resize; border-radius:6px 0 0 6px; background:var(--blue) linear-gradient(#fff,#fff) center/2px 10px no-repeat }
+.ws.ws.ws #rows .track > .edge[data-part="end"] { margin-left:-10px; border-radius:0 6px 6px 0 }
+.ws.ws.ws #rows .track > .dot { top:27px !important }
+#rows .who input.rename { min-width:0; width:100%; font:inherit; font-size:.8rem; padding:3px 6px; border-radius:6px; border:1px solid var(--blue); background:var(--surface); color:inherit }
+#rows .line { -webkit-touch-callout:none }
+#rows .who, #rows .track { user-select:none; -webkit-user-select:none }
+/* The layer menu: a quiet list, not a stack of buttons */
+body .layerMenu.layerMenu button { background:transparent; border:0; border-radius:6px; margin:0; min-height:32px; font-weight:500; justify-content:space-between; align-items:center; box-shadow:none; color:#fff }
+body .layerMenu.layerMenu button:hover, body .layerMenu.layerMenu button:focus-visible { background:#5a6bff }
+body .layerMenu button:last-child { border-top:1px solid #3a3d47; border-radius:0 0 6px 6px; color:#ff9a9a }
+@media (pointer:coarse) {
+  body .layerMenu.layerMenu button { min-height:44px }
+  .ws.ws.ws #rows .track { min-height:48px }
+  .ws.ws.ws #rows .track > .bar, .ws.ws.ws #rows .track > .edge { height:30px; line-height:30px }
+  .ws.ws.ws #rows .track > .edge { width:18px }
+  .ws.ws.ws #rows .track > .edge[data-part="end"] { margin-left:-18px }
+  .ws.ws.ws #rows .track > .dot { top:36px !important }
+}
+@media (max-width:700px) { .ws.ws.ws #timeline .line { grid-template-columns:11em minmax(200px,1fr) } .ws.ws.ws #timeline #rows .who { grid-template-columns:26px minmax(0,1fr) 28px 28px; gap:4px } }
+/* On a phone the eye and lock show only when they are on (both are in the long-press menu), so names have room. */
+@media (max-width:700px) { .ws.ws.ws #timeline #rows .who { grid-template-columns:26px minmax(0,1fr) auto auto } .ws.ws.ws #rows .who .layerIcon:not(.active) { display:none } }
+/* Phone: the timeline has its own time marks, so the thumbnail strip and second seek bar make way for layer rows. */
+@media (max-width:700px) {
+  body:not(.cleanMode) .studio.ws.ws.ws.ws:has(#timeline:not([hidden])):not(.simple) .transport :is(#filmstrip,#seek,#frames > button:last-child) { display:none !important }
+  body:not(.cleanMode) .studio.ws.ws.ws.ws:has(#timeline:not([hidden])):not(.simple) .dock { height:40vh !important; max-height:40vh !important; overflow:auto }
+  body:not(.cleanMode) .studio.ws.ws.ws.ws:has(#timeline:not([hidden])):not(.simple) .view :is(#video,#photo,#stage):not([style*="width"]) { max-height:28vh !important }
+}
+#rows .groupBar { display:flex; align-items:center; justify-content:space-between; gap:8px; position:sticky; left:0; padding:4px 8px; margin-bottom:4px; border-radius:8px; background:color-mix(in srgb, var(--blue) 18%, transparent); font-size:.75rem }
+@media (pointer:coarse) { .ws.ws.ws.ws #rows .track > .bar { padding:0 22px } }
+
+/* The photo is the same size before and after the first edit: the hint and position tools sit in its margins. */
+@media (min-width:901px) {
+  .studio.studio.ws.ws:not(.simple) .view { position:relative }
+  .studio.studio.ws.ws.ws:not(.simple) .view #areaBox:not([hidden]) #pick#pick { max-height:calc(100cqh - 24px) !important }
+  .studio.studio.ws.ws:not(.simple) .view #areaBox > p:first-child { position:absolute; top:0; left:8px; right:150px; margin:0; font-size:.75rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .studio.studio.ws.ws:not(.simple) .view #areaBox > details { position:absolute; bottom:2px; left:8px; z-index:5; margin:0; font-size:.75rem; background:var(--surface) }
+  .studio.studio.ws.ws:not(.simple) .view #areaBox > p:last-child { position:absolute; bottom:2px; right:8px; margin:0 }
+  .studio.studio.ws.ws:not(.simple) .view #areaBox > p:last-child button { min-height:22px; padding:0 8px; font-size:.75rem }
+}
+
+/* Simple chat keeps its left column from the start, signed in or not. */
+@media (min-width:901px) {
+  body.cleanMode:has(#removeFile[hidden]) .studio.ws.ws.simple .prompter::before { content:"Your chat appears here."; order:-4; color:var(--slate); font-size:.9rem }
+}
+
+/* Tool tabs: one heading each, a shadow when there is more to scroll to, and a label on the empty layer strip. */
+.studio.studio.ws.ws .tools #soundBox > summary,
+.studio.studio.ws.ws .tools .pane details:has(#capMake) > summary { display:none }
+.studio.studio.ws.ws .tools .pane {
+  scrollbar-width:thin;
+  background:linear-gradient(var(--surface) 30%, transparent) top / 100% 36px no-repeat local,
+    linear-gradient(transparent, var(--surface) 70%) bottom / 100% 36px no-repeat local,
+    radial-gradient(farthest-side at 50% 100%, rgba(128,128,128,.45), transparent) bottom / 100% 14px no-repeat scroll,
+    var(--surface)
+}
+@media (min-width:901px) {
+  .studio.studio.ws.ws:not(.simple) .dock:has(#timeline[hidden])::after { content:"Text, pictures and other layers you add appear here."; display:block; padding:18px; text-align:center; font-size:.85rem; opacity:.65 }
+}
+
+/* Simple chat keeps just Play and the time bar; the frame tools stay in the full editor. */
+.studio.ws.ws.simple #filmstrip, .studio.ws.ws.simple #prev, .studio.ws.ws.simple #next, .studio.ws.ws.simple .everyFrameBtn { display:none !important }
+/* Simple chat: a time bar under Play, so people can jump to any point in the video. */
+body.cleanMode .studio.ws.ws.simple .transport #frames:not([hidden]) { display:contents !important }
+body.cleanMode .studio.ws.ws.simple .transport #frames > :not(#seek, #time) { display:none !important }
+body.cleanMode .studio.ws.ws.simple .transport #frames #seek { display:block !important; order:2; flex:1 0 100%; width:100%; margin:0 }
+body.cleanMode .studio.ws.ws.simple .transport #frames #time { order:1 }

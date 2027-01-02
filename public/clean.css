@@ -1,0 +1,76 @@
+/* The simple chat view. clean.js switches this whole sheet off in the full editor. */
+/* A calmer editor: one start, one place to work, nothing before it is useful. */
+.addFirst { display:none }
+body:has(#removeFile[hidden]) .addFirst { display:grid; gap:8px; place-items:center; width:min(520px,90%); margin:auto; padding:48px 20px; border:2px dashed var(--line); border-radius:20px; background:var(--surface); font-size:1.15rem; font-weight:700; cursor:pointer }
+.addFirst small { font-weight:400; font-size:.85rem; color:var(--slate) }
+body:has(#removeFile[hidden]) .studio.ws .view::before { display:none }
+body:has(#removeFile[hidden]) .studio.ws.ws :is(.topbar, .tries, #undoLayer, #redoLayer) { display:none !important }
+.ws .prompter > button { border:0; background:none; color:var(--slate); text-decoration:underline; padding:4px; min-height:0; font-size:.82rem }
+.ws .prompter .tries { display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; gap:6px }
+.ws .tries [hidden] { display:none }
+@media (min-width:901px) {
+  .studio.ws.ws.ws.simple:not(.layerPanel):not(:has(.tools .pane:not([hidden]))) { grid-template-columns:minmax(0,1fr) !important; grid-template-rows:auto minmax(0,1fr) auto auto auto; grid-template-areas:"top" "view" "under" "dock" "tools" !important }
+  .studio.ws.ws.ws.simple:not(.layerPanel) .tools:not(:has(.pane:not([hidden]))) { grid-area:tools; justify-self:center; width:min(720px,100%); max-height:42vh; overflow:auto; border:0; padding:10px 14px; background:none }
+  .studio.ws.ws.ws.simple .tools:not(:has(.pane:not([hidden]))) .prompter { flex:none }
+  .studio.ws.ws.ws.simple .prompter #ask { min-height:64px; height:64px }
+}
+@media (max-width:900px) {
+  body:has(.studio.ws) > :is(nav,header) { flex-wrap:nowrap; gap:6px; padding-inline:8px; font-size:.75rem; white-space:nowrap }
+  body:has(.studio.ws) > :is(nav,header) > * { flex:0 1 auto; min-width:0; margin-block:0; gap:6px }
+  body:has(.studio.ws) > :is(nav,header) :is(a,button) { padding-inline:6px; font-size:.75rem }
+  .studio.ws.ws .topbar { flex-wrap:nowrap; padding:6px 8px }
+}
+@media (max-width:900px) {
+  .studio.ws.ws .topbar .drop.drop.drop { flex:1 1 0; min-width:0; overflow:hidden; padding:0 }
+  .studio.ws.ws .topbar .drop input { width:100%; min-width:0; font-size:.75rem }
+  .studio.ws.ws .topbar .toolbar { flex:none; flex-wrap:nowrap; margin:0 }
+  .studio.ws.ws .topbar .toolbar button { padding:6px 8px; font-size:.8rem }
+}
+/* Finishing touches */
+.ws #account:has(a) { display:none }
+.ws .plainFile.plainFile { display:none }
+.freshStart { display:none }
+body:has(#removeFile[hidden]) .view .addFirst { margin:auto auto 8px }
+body:has(#removeFile[hidden]) .view .freshStart { display:block; margin:0 auto auto; border:0; background:none; text-decoration:underline; color:var(--slate); font-size:.85rem }
+.studio.ws.ws.ws .prompter > .tries { order:1; margin:0 0 6px }
+@media (max-width:900px) { .studio.ws.ws.ws .prompter > .tries { order:-2 } }
+/* Prompt first */
+.adHead { display:none; text-align:center }
+body:has(#removeFile[hidden]) .view .adHead { display:block; margin:auto auto 24px; padding:0 16px }
+.adHead h1 { margin:0 0 8px; font-size:clamp(1.6rem,3.2vw,2.5rem); letter-spacing:-.03em } .adHead p { margin:0; color:var(--slate) }
+body:has(#removeFile[hidden]) .view .addFirst { margin:0 auto 8px; padding:28px 20px }
+.studio.ws.ws.ws .prompter .ask { border:1px solid var(--line); border-radius:22px; padding:10px 12px; background:var(--surface); box-shadow:0 18px 44px -26px #15182673 }
+.studio.ws.ws.ws .prompter .ask:focus-within { border-color:var(--blue) }
+.studio.ws.ws.ws #ask { border:0; outline:0; background:none; box-shadow:none; resize:none; font-size:1rem }
+.studio.ws .prompter .ask button, .studio.ws .tries button { border-radius:999px }
+.studio.ws.ws.ws #askGo { padding-inline:22px; margin-left:auto }
+@media (max-width:900px) { .studio.ws.ws.ws .prompter .ask :is(button,#askGo) { white-space:nowrap; padding-inline:12px; font-size:.82rem } }
+.studio.ws.ws.ws.simple .view:has(#areaBox:not([hidden])) :is(#photo,#pick){ max-height:calc(100cqh - 130px) !important }
+
+.prompter .ask button { white-space:nowrap }
+.prompter .composer { flex-wrap:wrap }
+/* Phones: keep the whole photo in sight above the chat box. */
+@media (max-width:900px) { .studio.ws.ws.ws.simple .view:has(#areaBox:not([hidden])) :is(#photo,#pick) { max-height:22vh !important } }
+
+/* A plainer simple page. */
+.studio.ws .view > #areaBox > p:first-child, .studio.ws .view #areaBox details, .studio.ws .view .safeToggle, .studio.ws .view .safeBox, .safeBox, .studio.ws #redoLayer, .studio.ws .layerBar button.extra { display:none !important }
+body:not(.hasArea) .studio.ws .view #areaBox p:has(> #clearBox) { display:none }
+body:has(#removeFile:not([hidden])) .freshStart { display:none }
+/* The new photo is shown as large as its space allows. */
+.studio.studio.ws.ws.ws .view:has(#areaBox:not([hidden])) #pick#pick { max-height:calc(100cqh - 24px) !important }
+.studio.studio.ws.ws.ws.simple .view #areaBox { margin:0 }
+@media (max-width:900px) { .studio.studio.ws.ws.ws .view:has(#areaBox:not([hidden])) #pick#pick { max-height:33vh !important } }
+/* With a file open the message box is compact, so the picture gets the room and the box stays on screen. */
+body:has(#removeFile:not([hidden])) .studio.studio.ws.ws.ws.simple .prompter #ask { min-height:40px; height:40px }
+body:has(#removeFile:not([hidden])) .studio.studio.ws.ws.ws.simple .prompter .ask { padding:6px 10px }
+body:has(#removeFile:not([hidden])) .studio.studio.ws.ws.ws.simple .prompter > .tries { margin:0 0 4px }
+.studio.studio.ws.ws.ws.simple .prompter:has(.thread > *) :is(.tries, .about, #account) { display:none }
+.studio.studio.ws.ws.ws.simple .tools .prompter .thread:not(:empty) { flex:0 1 auto; min-height:0; max-height:13vh; overflow:auto; margin:0 0 6px }
+@media (max-width:900px) { body:has(#removeFile:not([hidden])) .studio.studio.ws.ws.ws.simple .prompter #ask { min-height:56px; height:56px } }
+
+
+/* Simple chat has no frame-by-frame controls: you say what you want. They stay in the Full editor. */
+body.cleanMode #frames, body.cleanMode #markBox, body.cleanMode #choose,
+body.cleanMode #frames:not([hidden]) ~ #spotToggle, body.cleanMode #frames:not([hidden]) ~ #areaBox { display: none !important; }
+body.cleanMode .everyFrameBtn, body.cleanMode .prompter .about { display: none !important; }
+body.cleanMode .view .toFull { text-align: center; margin: 8px; }

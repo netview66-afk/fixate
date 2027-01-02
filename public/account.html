@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Your account</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css">
+<script src="nav.js"></script>
+<main class="auth"><p><a href="editor.html">← Back to the editor</a></p><h1>Your account</h1><p id="note" role="status"></p>
+<p id="signedOut" hidden><a href="signin.html">Sign in</a> to verify your email or report misuse.</p>
+<div id="ask">
+<section class="card" id="verifyCard" hidden><h2>Verify your email</h2><p id="who"></p><button id="verify" type="button" class="primary">Send verification link</button>
+</section><section class="card" id="forgotCard"><h2>Forgot your password?</h2><label>Email <input id="email" type="email" autocomplete="email"></label><button id="forgot" type="button">Send reset link</button></section>
+</div>
+<div id="reset" class="card" hidden><h2>Choose a new password</h2><label>New password, at least 8 characters <input id="password" type="password" autocomplete="new-password" minlength="8"></label><button id="change" type="button" class="primary">Change password</button></div><section class="card" id="reportCard" hidden><h2>Report misuse</h2><p>Tell us what happened.</p><textarea id="reportText" rows="3" maxlength="1000" aria-label="What happened"></textarea><button id="report" type="button">Send report</button></section><section class="card"><h2>Invite a seller</h2><p id="refText">Sign in to get your invite link.</p></section>
+<script>fetch("/api/referral").then((r) => (r.ok ? r.json() : null)).then((r) => { if (r) document.getElementById("refText").textContent = `${r.url} — you get ${r.credits} credits when someone you invite first buys. Invited: ${r.invited}. Earned: ${r.earned}.`; });</script>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+async function post(path, body = {}) {
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    $("note").textContent = data.message ?? data.error ?? "Something went wrong.";
+    return r.ok;
+  } catch { $("note").textContent = "Could not reach the server."; }
+}
+const [kind, token] = location.hash.slice(1).split("=");
+history.replaceState(null, "", location.pathname);
+if (kind === "verify") post("/api/email/verify", { token });
+if (kind === "reset") { $("ask").hidden = true; $("reset").hidden = false; }
+// Show only what applies: signed in or not.
+fetch("/api/me").then((r) => (r.ok ? r.json() : null)).then((me) => {
+  if (!me?.email) return void ($("signedOut").hidden = false);
+  $("verifyCard").hidden = $("reportCard").hidden = false;
+  $("forgotCard").hidden = true;
+  $("who").textContent = `Signed in as ${me.email}`;
+}).catch(() => {});
+$("report").onclick = async () => { if (await post("/api/report", { text: $("reportText").value })) { $("reportText").value = ""; $("note").textContent = "Report sent."; } };
+$("verify").onclick = () => post("/api/email/verify/send");
+$("forgot").onclick = () => post("/api/email/forgot", { email: $("email").value });
+$("change").onclick = async () => { if (await post("/api/email/reset", { token, password: $("password").value })) $("reset").hidden = true; };
+</script></html>

@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Make my ad</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap"><link rel="stylesheet" href="app.css"><style>main{max-width:420px;margin:auto;padding:16px}input,#go{display:block;width:100%;box-sizing:border-box;margin:6px 0 14px}video{width:100%}</style>
+<script src="nav.js"></script>
+<main><h1>Make my ad</h1>
+<label>Photos and short videos of your product (up to 12)<input id="photo" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"></label>
+<label>What are you selling?<select id="kind"><option value="">Let the app decide</option><option value="food">Food or drink</option><option value="fashion">Clothing or shoes</option><option value="beauty">Beauty</option><option value="gadget">Gadget</option><option value="home">Home item</option><option value="other">Something else</option></select></label>
+<p id="tips"></p>
+<label>One thing that makes it good (optional)<input id="info" maxlength="40"></label>
+<label>Price<input id="price" maxlength="18" placeholder="₦5,000"></label>
+<label>Headline (optional)<input id="headline" maxlength="30" placeholder="Fresh pasta"></label>
+<label>Shop name or phone (optional)<input id="shop" maxlength="30"></label>
+<p><label><input id="research" type="checkbox" style="display:inline;width:auto"> Research a playbook for my product (free)</label></p>
+<button id="go" class="primary" type="button">Make my ad</button>
+<p id="note" role="status"></p>
+<div id="found"></div>
+<video id="out" controls playsinline hidden></video><p><a id="save" download="my-ad.mp4" hidden>Download</a></p></main>
+<script src="quick.js"></script></html>

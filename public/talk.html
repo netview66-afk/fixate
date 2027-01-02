@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ask us</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"></head>
+<body class="talk"><main>
+<h1>Ask us</h1>
+<div id="face" class="face" role="img" aria-label="Assistant character"><i></i><i></i><b></b></div>
+<p class="hint">You are talking to an automated assistant.</p>
+<p id="reply" class="bubble" aria-live="polite" dir="auto">Hello. What would you like to know?</p>
+<p><a id="person" class="button" hidden rel="noopener">Message a person on WhatsApp</a></p>
+<div class="row"><input id="question" maxlength="500" dir="auto" aria-label="Your question" placeholder="Type your question">
+<button id="send" type="button" class="primary">Ask</button><button id="speak" type="button" hidden>Speak</button></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+function say(text) {
+  $("reply").textContent = text;
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.onstart = () => $("face").classList.add("talking");
+  voice.onend = voice.onerror = () => $("face").classList.remove("talking");
+  speechSynthesis.speak(voice);
+}
+$("send").onclick = async () => {
+  const question = $("question").value.trim();
+  if (!question || $("send").disabled) return;
+  $("send").disabled = true; $("person").hidden = true;
+  $("reply").className = "bubble"; $("reply").textContent = "Thinking…";
+  try {
+    const r = await fetch("/api/talk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, b: new URLSearchParams(location.search).get("b") ?? "" }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error ?? "Please try again.");
+    say(data.reply);
+    if (data.person) { $("person").href = data.person; $("person").hidden = false; }
+    $("question").value = "";
+  } catch (e) {
+    $("reply").className = "bubble failed";
+    $("reply").textContent = e instanceof TypeError ? "No connection. Check your internet and ask again." : e.message;
+  }
+  $("send").disabled = false;
+};
+$("question").onkeydown = (e) => { if (e.key === "Enter") $("send").click(); };
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Recognition) {
+  $("speak").hidden = false;
+  $("speak").onclick = () => {
+    const listener = Object.assign(new Recognition(), { lang: navigator.language });
+    listener.onresult = (e) => { $("question").value = e.results[0][0].transcript.slice(0, 500); $("send").click(); };
+    listener.onerror = () => ($("reply").textContent = "I could not hear that. You can type instead.");
+    window.speechSynthesis?.cancel();
+    try { listener.start(); } catch {}
+  };
+}
+</script></body></html>

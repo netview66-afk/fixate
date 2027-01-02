@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Approvals · Live Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"><style>section{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}section img,section video{max-width:100%;max-height:45vh;margin:4px}</style>
+<script src="nav.js"></script><main style="max-width:44rem;margin:auto;padding:1rem"><h1>Approvals</h1>
+<p id="note" role="status">Loading…</p><div id="queue"></div><p><button id="refresh" type="button">Check again</button></p></main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+async function server(path, options) {
+  const r = await fetch(path, options);
+  if (!r.ok) throw new Error(r.status === 401 ? "Sign in to see what is waiting." : (await r.json().catch(() => ({}))).error ?? "The server did not answer.");
+  return r;
+}
+function card(sender, kind, id, media) {
+  const reason = el("input", { placeholder: "Reason, if rejecting", maxLength: 200 });
+  const box = el("section", {}, el("h2", { textContent: `${kind === "videos" ? "Video" : "Ad"} from ${sender}` }), ...media, el("br"));
+  const decide = (textContent, approve) => el("button", { type: "button", textContent, onclick: async () => {
+    try {
+      await server(`/api/${kind}/${id}/decision`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ approve, reason: reason.value }) });
+      box.remove();
+      $("note").textContent = `${approve ? "Approved" : "Rejected"}.`;
+    } catch (e) { $("note").textContent = e.message; }
+  } });
+  box.append(decide("Approve", true), " ", reason, " ", decide("Reject", false));
+  return box;
+}
+async function show() {
+  try {
+    const [ads, videos] = await Promise.all(["/api/submissions", "/api/videos"].map(async (p) => (await server(p)).json()));
+    $("queue").replaceChildren(
+      ...ads.waiting.map((a) => card(a.sender, "submissions", a.id, a.images.map((src) => el("img", { src, alt: "Ad to check" })))),
+      // Videos load only when played, so a long queue stays quick.
+      ...videos.waiting.map((v) => card(v.sender, "videos", v.id, [el("video", { controls: true, playsInline: true, preload: "none", src: `/api/videos/${v.id}/review` })])));
+    $("note").textContent = ads.waiting.length + videos.waiting.length ? "" : "Nothing is waiting for you.";
+  } catch (e) { $("note").textContent = e.message; }
+}
+$("refresh").onclick = show;
+show();
+</script><script src="notices.js"></script></html>

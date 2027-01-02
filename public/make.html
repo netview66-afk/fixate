@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make an ad</title><link rel="stylesheet" href="app.css">
+<script src="nav.js"></script>
+<main style="max-width:640px;margin:auto;padding:16px">
+<h1>Make an ad</h1>
+<p><a href="editor.html">Back to the editor</a></p>
+<p><input id="files" type="file" multiple aria-label="Photos, videos, logo or music"></p>
+<p><textarea id="ask" rows="3" style="width:100%" placeholder="Make square and story ads. Price ₦5,000, was ₦9,000." aria-label="What should the ad be?"></textarea></p>
+<p><button id="plan" class="primary" type="button">Plan it</button></p>
+<p><textarea id="recipe" rows="12" style="width:100%" aria-label="Plan (you can change the words and prices)" hidden></textarea></p>
+<p><button id="go" class="primary" type="button" hidden>Make the ad</button></p>
+<p id="note" role="status"></p><ul id="out"></ul>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id), say = (t) => ($("note").textContent = t);
+const clean = (n) => n.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^\.+/, "").slice(-80);
+const api = async (path, body) => {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(out.error || "That did not work.");
+  return out;
+};
+const read = (f) => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done({ name: clean(f.name), data: r.result.split(",")[1] }); r.onerror = fail; r.readAsDataURL(f); });
+const hide = () => { $("recipe").hidden = $("go").hidden = true; };
+$("ask").oninput = $("files").onchange = hide;
+const run = async (button, work) => { button.disabled = true; try { await work(); } catch (e) { say(e.message); } button.disabled = false; };
+$("plan").onclick = () => run($("plan"), async () => {
+  hide(); say("Planning…");
+  const out = await api("/api/make/plan", { prompt: $("ask").value, names: [...$("files").files].map((f) => clean(f.name)) });
+  if (!out.recipe) return say(out.question);
+  $("recipe").value = JSON.stringify(out.recipe, null, 2);
+  $("recipe").hidden = $("go").hidden = false;
+  say("Check the words and prices, then make the ad.");
+});
+$("go").onclick = () => run($("go"), async () => {
+  const files = [...$("files").files];
+  if (files.reduce((n, f) => n + f.size, 0) > 30e6) return say("Keep the files under 30 MB in total.");
+  say("Making your ad…"); $("out").replaceChildren();
+  const out = await api("/api/make/run", { recipe: JSON.parse($("recipe").value), files: await Promise.all(files.map(read)) });
+  for (const r of out.results) {
+    const bytes = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0));
+    const li = document.createElement("li");
+    li.append(Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([bytes])), download: r.name, textContent: `Download ${r.name}` }));
+    $("out").append(li);
+  }
+  say([out.results.length ? "Done." : "Nothing was made.", ...out.failed, ...out.warnings].join(" "));
+});
+</script>

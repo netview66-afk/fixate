@@ -1,0 +1,18 @@
+/* The Results panel. Colours follow whichever view is showing. */
+.appbar .resultsToggle { min-height:32px; padding:4px 12px; font-size:.82rem }
+.resultsCount { min-width:18px; padding:0 5px; border-radius:99px; background:var(--marigold); color:#1c1503; font-size:.75rem; line-height:18px; text-align:center }
+.resultsPanel { position:fixed; z-index:25; top:53px; right:0; bottom:0; width:300px; display:flex; flex-direction:column; background:var(--surface); border-left:1px solid var(--line); box-shadow:-18px 0 40px -28px #0008 }
+.resultsPanel header { display:flex; align-items:center; gap:6px; padding:10px 12px; border-bottom:1px solid var(--line) }
+.resultsPanel h2 { margin:0 auto 0 0; font-size:1rem }
+.resultsPanel button { min-height:30px; padding:4px 10px; font-size:.8rem }
+.resultsList { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; margin:0; padding:12px; list-style:none }
+.resultsList li { display:grid; gap:4px; margin:0 0 18px }
+.resultsList :is(img,video) { width:100%; height:190px; object-fit:contain; border-radius:8px; background:var(--sunk) }
+.resultsList strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.86rem; font-weight:600 }
+.resultsList small { color:var(--slate); font-size:.76rem }
+.resultsActions { display:flex; gap:6px; margin-top:2px } .resultsActions .primary { margin-right:auto }
+.resultsEmpty { color:var(--slate); font-size:.88rem }
+.resultsWarn { margin:0; padding:8px 12px; color:var(--bad); font-size:.82rem }
+/* Chat view on a wide screen: the page makes room. The full editor keeps its size and the panel slides over. */
+@media (min-width:1100px) { body.cleanMode.resultsOpen > main { padding-right:300px } }
+@media (max-width:900px) { .resultsPanel { top:auto; left:0; width:auto; height:72vh; border-left:0; border-top:1px solid var(--line); border-radius:16px 16px 0 0; z-index:45 } }

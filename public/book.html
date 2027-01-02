@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Book a live session · Live Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"></head>
+<body class="page"><script src="nav.js"></script>
+<main>
+<h1>Book a live session</h1>
+<p>Pick a time and we’ll get your session ready, just for you.</p>
+<section class="panel" id="form" hidden>
+<p><label>Quality <select id="tier"></select></label> <label>Length <select id="minutes"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option></select></label></p>
+<p><label>Start, in your time <select id="start"></select></label></p>
+<ul>
+<li>You pay now. Your time runs from the booked start, whether or not you have joined.</li>
+<li>If you have not joined within 15 minutes, the session is closed and there is no refund.</li>
+<li>You can cancel for a full refund until we start getting your session ready, about 30 minutes before.</li>
+<li>If your session starts late, you get credits back for the minutes lost. If it never starts, you get everything back.</li>
+</ul>
+<p><button id="pay" type="button" class="primary"></button></p>
+<p id="buy"><button id="showPacks" type="button">Buy credits</button></p>
+</section>
+<p id="note" role="alert"></p>
+<section class="panel"><h2>Your bookings</h2><div id="mine">Loading…</div></section>
+</main>
+<script src="book.js"></script><script src="cryptolink.js" defer></script>
+</body></html>

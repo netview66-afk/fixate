@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Studio: edit videos and photos into ads by saying what you want</title>
+<meta name="description" content="Upload a video or photo and edit it into an ad in your browser. Say what you want, add words, logo and music, then export.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><i></i>Live Studio</a>
+  <nav id="nav" aria-label="Sections"><a href="#video">Video editing</a><a href="#live">Go live</a><a href="#made">How it works</a><a href="#pricing">Pricing</a><a class="onlyPhone" id="signin2" href="signin.html">Sign in</a></nav>
+  <span class="acts"><a id="signin" href="signin.html">Sign in</a><a id="cta" class="button primary" href="signin.html?new=1&next=editor.html">Make your own ad</a><button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button></span>
+</header>
+
+<main>
+<section class="wrap open">
+  <div><h1>Describe your ad. Watch it take shape.</h1>
+  <p class="lede">Add your product photo and say what you want, or show us an ad you like. For shops and sellers who need good ads without hiring an editor or designer.</p>
+  <p class="sayIt">Just type what you want:<span class="sayBox"><span id="heroType">add “The Desert Edit” and a $29 price, then make it warmer</span><i aria-hidden="true"></i></span></p>
+  <p class="go"><a class="button primary" href="signin.html?new=1&next=editor.html">Make your ad</a> <a href="#video">See video editing</a></p></div>
+  <figure class="compare">
+    <div class="frameIt">
+      <img class="before" src="sample-fox.jpg" alt="Sample picture before editing: flat and dull">
+      <div class="after"><img src="sample-fox.jpg" alt="The same picture after editing, with a headline and price"><p><strong>The Desert Edit</strong><span>$29</span></p></div>
+      <span class="tag left">After</span><span class="tag right">Before</span><i class="bar"></i>
+      <input id="split" type="range" min="4" max="96" value="84" aria-label="Slide to compare before and after">
+    </div>
+    <figcaption>Temporary sample. The picture was made with AI, and “before” is a dimmed copy.</figcaption>
+  </figure>
+</section>
+
+<section id="video" class="wrap block">
+  <h2>Edit your own videos</h2>
+  <p>Upload a clip from your device and change what you need. You keep your real footage. No video yet? Make one from your photos.</p>
+  <div class="three">
+    <article><h3>Cut and join</h3><p>Trim the parts you don’t want and put several clips into one video.</p><p class="eg">“Cut the first 2 seconds”</p></article>
+    <article><h3>Words, logo and sound</h3><p>Add your headline, price and logo, then music or a voiceover. Choose when each word appears.</p><p class="eg">“Add 30% OFF and play this music quietly”</p></article>
+    <article><h3>Change it with AI</h3><p>Describe a change to the picture itself. AI edits cost credits and work on clips of up to 10 seconds.</p><p class="eg">“Make the background a modern kitchen”</p></article>
+  </div>
+</section>
+
+<section id="live" class="wrap block">
+  <h2>Go live and sell while you talk</h2>
+  <p>Stream from your browser to YouTube, Twitch, Facebook and other platforms that give you a stream key.</p>
+  <div class="three">
+    <article><h3>Look the part</h3><p>Change your look with live AI styles, or book a session ahead of time. AI features cost credits.</p><p class="eg">“Anime”, “Cinematic”</p></article>
+    <article><h3>Show your products</h3><p>Put a product and price on screen, share your screen, or switch to a break scene, by typing.</p><p class="eg">“Pin Red bag for ₦5,000”</p></article>
+    <article><h3>Take questions and orders</h3><p>Share one viewer page where people ask questions and order, while you reply from the studio.</p><p class="eg">Orders also go to WhatsApp</p></article>
+  </div>
+  <p class="go"><a class="button primary" href="signin.html?new=1&next=studio.html">Start going live</a></p>
+</section>
+
+<section id="made" class="demo" aria-label="How an ad comes together">
+  <div class="art"><canvas id="demo" width="1072" height="1902" role="img" aria-label="Pieces of a photo of a desert fox joining together as you scroll"></canvas>
+  <p id="prompt" class="prompt" aria-hidden="true"><span id="typed"></span><i></i><b>↑</b></p>
+  <p class="small">A sample picture and offer. Picture made with AI. Check AI edits before you post.</p></div>
+  <div class="story">
+    <article class="step"><p class="num">01</p><h2>Bring half an idea. Live Studio helps finish it.</h2><p>Start with one photo and a few words.</p></article>
+    <article class="step"><p class="num">02</p><h3>Say what you want</h3><p>Type it the way you would tell a designer. You see the steps before anything costs credits.</p><p class="ask">“Make the background warmer”</p></article>
+    <article class="step"><p class="num">03</p><h3>Fix the details</h3><p>Logo or words came out wrong? Tap the spot and put your real ones over it, free.</p><p class="ask">“Put our logo in the corner”</p></article>
+    <article class="step"><p class="num">04</p><h3>Your words, your price</h3><p>Headline, price and button stay editable, so next week’s offer takes a minute.</p><p class="ask">“Change the price to $29”</p></article>
+    <article class="step"><p class="num">05</p><h3>Check it, then post</h3><p>Look it over, export it, and share it where your customers are.</p><p class="ask">“Make it square”</p></article>
+    <p class="done"><a class="button primary" href="signin.html?new=1&next=editor.html">Make your own ad</a></p>
+  </div>
+</section>
+
+<section id="gallery"><div class="wrap"><section id="week" hidden></section></div></section>
+<section id="ideasTeaser" class="wrap block" hidden><h2>Ad ideas</h2><div id="ideas" class="ideaGrid"></div><p><a href="ideas.html">See all ideas</a></p></section>
+
+
+<section class="wrap block reel" hidden style="display:none">
+  <div><h2>No video yet? Make one from photos</h2>
+  <p>Add clips, music, captions and animated words, then export a video that is ready to post.</p>
+  <button id="play" type="button">Pause</button></div>
+  <figure><video id="ad" src="sample-ad.mp4" poster="sample-ad.jpg" muted loop playsinline preload="none" width="720" height="900" aria-label="Sample video ad: the camera eases out from a desert fox while a headline, price and Shop now appear"></video>
+  <figcaption>Temporary sample made for this page, not yet exported from the app. Picture made with AI.</figcaption></figure>
+</section>
+
+<section id="features" class="wrap block" hidden>
+  <h2>From one sentence to a finished ad</h2>
+  <div class="three">
+    <article><h3>Say it</h3><p>Type one instruction or several. Preview the steps before you run them.</p><p class="eg">“Make it square and add captions”</p></article>
+    <article><h3>Tap to fix</h3><p>Put your real logo or words over anything that came out wrong, free.</p><p class="eg">“Put our logo in the corner”</p></article>
+    <article><h3>Make many at once</h3><p>Make ads for several products in one go.</p><p class="eg" id="planLine"><a href="sell.html">Try it with your products</a></p></article>
+  </div>
+</section>
+
+<section id="pricing" class="wrap block">
+  <h2>Pay for what you use</h2>
+  <p>No subscription needed to edit. Buy credits once and each paid action takes a few. Layers, text, joining clips and brand ads cost nothing.</p>
+  <div id="packs" class="cards"><p>Loading packs…</p></div>
+  <table><caption>What actions cost</caption><tbody id="actions"><tr><td>Loading prices…</td></tr></tbody></table>
+</section>
+
+<section class="wrap close"><h2>Your next ad starts with one video or photo</h2><a class="button primary" href="signin.html?new=1&next=editor.html">Make your own ad</a></section>
+
+<section class="wrap block faq">
+  <h2>Before you sign up</h2>
+  <details><summary>Where do my files go?</summary><p>AI edits send your file and instruction to Google. Translating a headline sends the text to Anthropic. Exact edits, sound and video exports are processed on our server, and uploads are temporary. The <a href="rules.html">privacy notice</a> has the detail.</p></details>
+  <details><summary>Do I need to install anything?</summary><p>No. It runs in a current web browser. A computer gives you more room to work than a phone.</p></details>
+  <details><summary>What happens if an AI edit is not what I meant?</summary><p>Keep the previous version and try again with clearer words. Each new AI attempt costs credits, so you are asked before multi-step runs continue.</p></details>
+</section>
+</main>
+
+<footer class="foot">
+  <span>© 2026 Live Studio. All rights reserved.</span>
+  <span><a href="ideas.html">Ad ideas</a> <a href="rules.html">Terms and Conditions</a> <a href="account.html">Account help</a></span>
+</footer>
+<script src="ask.js"></script><script src="landing.js"></script>
+<script src="starters.js"></script><script src="showcase.js"></script><script src="week-show.js"></script><script src="ideas-show.js"></script>
+<script src="cryptolink.js" defer></script>
+</body>
+</html>

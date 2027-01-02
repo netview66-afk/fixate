@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Publish the ad of the week</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"></head>
+<body><script src="nav.js"></script>
+<style>main label{display:block;margin:0 0 14px}main label :is(input,select,textarea){display:block;width:100%;margin-top:4px}</style>
+<main style="max-width:34rem;margin:auto;padding:24px 16px">
+<h1>Ad of the week</h1>
+<p>Make the result in the editor first, then publish it here.</p>
+<label>Owner key<input id="key" type="password" autocomplete="off"></label>
+<label>Before photo<input id="before" type="file" accept="image/*"></label>
+<label>Result from the editor<input id="after" type="file" accept="image/*"></label>
+<label>The prompt you typed<textarea id="prompt" rows="3" maxlength="300"></textarea></label>
+<p><button id="publish" type="button" class="primary">Publish</button></p>
+<p id="note" role="status"></p>
+<ul id="past" class="rows"></ul>
+<h2>Add an ad idea</h2>
+<p>Uses the owner key above. Publish only work you have the right to use.</p>
+<label>Photo, or a short video up to 8 MB (MP4 or WebM)<input id="iFile" type="file" accept="image/*,video/mp4,video/webm"></label>
+<label>Title<input id="iTitle" maxlength="60"></label>
+<label>Who it is for<select id="iKind"><option>Food</option><option>Fashion</option><option>Salon</option><option>Phones</option><option>Other</option></select></label>
+<label>Why it works, in one line<input id="iWhy" maxlength="140"></label>
+<label>Prompt to make it<textarea id="iPrompt" rows="3" maxlength="300"></textarea></label>
+<p><button id="iPublish" type="button" class="primary">Publish idea</button></p>
+<p id="iNote" role="status"></p><ul id="iPast" class="rows"></ul>
+<script src="ask.js"></script><script src="week-admin.js"></script><script src="ideas-admin.js"></script>
+</main></body></html>

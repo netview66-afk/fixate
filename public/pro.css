@@ -1,0 +1,88 @@
+/* Full editor: a dark, neutral workspace so the picture is the brightest thing on screen.
+   Everything is scoped to the full editor; the simple chat view is untouched. */
+body:not(.cleanMode) {
+  color-scheme:dark;
+  --paper:#1a1c21; --surface:#202329; --sunk:#131418; --raised:#2a2e36; --ink:#edeff3; --slate:#9ea5b3; --line:#31353f;
+  --blue:#5a6bff; --blue-strong:#7482ff; --on-blue:#fff; --marigold:#ffc233; --bad:#ff7a6e;
+  font-size:13.5px; background:var(--sunk); color:var(--ink);
+}
+body:not(.cleanMode) :is(button,.button) { min-height:34px; padding:6px 13px; border-radius:7px; background:var(--raised); border-color:transparent; font-size:.95em }
+body:not(.cleanMode) :is(button,.button):hover:not(:disabled) { background:#343945; border-color:transparent }
+body:not(.cleanMode) :is(button.primary,.button.primary,button[aria-pressed=true],#askGo,#play,#askRun,#runPlan,#one,#checkGo,#applySound,#join,#buildAd,#bMake,#locGo) { background:var(--blue); color:#fff }
+body:not(.cleanMode) :is(button.primary,#askGo,#play,#buildAd,#applySound):hover:not(:disabled) { background:var(--blue-strong) }
+body:not(.cleanMode) button:disabled { opacity:.35 }
+body:not(.cleanMode) :is(input:not([type=checkbox],[type=range],[type=color],[type=file]),textarea,select) { background:var(--sunk); border-color:var(--line); border-radius:7px; min-height:34px; padding:6px 10px }
+body:not(.cleanMode) input[type=file]::file-selector-button { background:var(--raised); border-color:transparent; border-radius:7px }
+
+/* Header */
+body:not(.cleanMode) .appbar { padding:7px 16px; background:var(--surface) }
+body:not(.cleanMode) .appbar .me button { background:transparent; border-color:var(--line) }
+body:not(.cleanMode) .appbar .me a { color:var(--slate) }
+body:not(.cleanMode) .appbar .viewSwitch { background:var(--sunk) }
+body:not(.cleanMode) .appbar .viewSwitch button { min-height:0; background:none }
+body:not(.cleanMode) .appbar .viewSwitch button[aria-pressed=true] { background:var(--blue); color:#fff }
+
+/* Top bar and export */
+body:not(.cleanMode) .studio.ws.ws .topbar { min-height:52px; padding:8px 12px; background:var(--surface); border-color:var(--line) }
+body:not(.cleanMode) .studio.ws.ws .toolbar :is(#exportPhoto,#exportVideo) { background:var(--marigold); color:#1c1503; font-weight:700; padding-inline:18px }
+body:not(.cleanMode) .studio.ws.ws .toolbar :is(#exportPhoto,#exportVideo):hover { background:#ffd05e }
+
+/* Canvas */
+body:not(.cleanMode) .studio.ws.ws .view { background:var(--sunk) }
+body:not(.cleanMode) .studio.ws.ws .view :is(#photo,#stage,#video,#pick) { border-radius:4px; box-shadow:0 18px 50px -18px #000 }
+/* #pick carries its own size in the page, which kept a new photo very small. */
+body:not(.cleanMode) .studio.studio.ws.ws .view #pick#pick { max-height:calc(100cqh - 120px) !important }
+body:not(.cleanMode) .studio.ws.ws .view > #areaBox { color:var(--slate) }
+body:not(.cleanMode) .studio.ws .view:has(#video[hidden]):has(#areaBox[hidden]):has(#stage[hidden])::before { content:"Drop a photo or video here, or press Choose File"; padding:56px 40px; max-width:80%; text-align:center; font-size:1rem; border:1px dashed #454b58; border-radius:14px }
+body:not(.cleanMode) .studio.ws.ws .view :is(.fixToggle,.safeToggle) { background:#202329e6; border:1px solid var(--line) }
+body:not(.cleanMode) .studio.ws.ws .view .safeToggle[aria-pressed=true] { background:var(--blue) }
+
+/* Panels, timeline, inspector */
+body:not(.cleanMode) .studio.ws.ws :is(.tools,.inspector,.under,.dock,.rail) { background:var(--surface); border-color:var(--line) }
+body:not(.cleanMode) .studio.ws.ws .grip { background:var(--surface) }
+body:not(.cleanMode) .studio.ws .track { background:var(--sunk) }
+body:not(.cleanMode) .studio.ws :is(.pane h2,.inspector h2) { font:650 .95rem var(--display); margin:0 0 12px }
+body:not(.cleanMode) .studio.ws #props h4 { font-size:.8rem; color:var(--slate); font-weight:600 }
+body:not(.cleanMode) .studio.ws #props label { font-size:.8rem; color:var(--slate); gap:4px }
+body:not(.cleanMode) .studio.ws #props input { color:var(--ink) }
+
+/* Assistant panel: examples at the top, conversation, then one composer card */
+body:not(.cleanMode) .studio.ws.ws .prompter .tries { flex-direction:column; align-items:stretch; gap:4px; margin:0 }
+body:not(.cleanMode) .studio.ws.ws .prompter .tries button { justify-content:flex-start; text-align:left; border-radius:8px; background:var(--raised); font-weight:500; padding:8px 11px }
+body:not(.cleanMode) .studio.ws.ws .prompter > .ask { padding:8px; margin:0; background:var(--sunk); border:1px solid var(--line); border-radius:12px; box-shadow:none }
+body:not(.cleanMode) .studio.ws.ws .prompter > .ask:focus-within { border-color:var(--blue) }
+body:not(.cleanMode) .studio.ws.ws .prompter #ask { border:0; background:none; box-shadow:none; outline:0; resize:none; min-height:72px; padding:4px 6px }
+body:not(.cleanMode) .thread .them { background:var(--raised) }
+
+/* Laptop and desktop: tool rail, tool panel, canvas, inspector */
+@media (min-width:901px) {
+  body:not(.cleanMode) .studio.studio.ws.ws { height:calc(100vh - 53px); grid-template-columns:76px 300px minmax(0,1fr) 272px; grid-template-areas:"rail tools top top" "rail tools view side" "rail tools under side" "rail tools dock side" }
+  body:not(.cleanMode) .studio.studio.ws.ws:has(#layerBox[hidden]), body:not(.cleanMode) .studio.studio.ws.ws.noLayers { grid-template-columns:76px 300px minmax(0,1fr) 0 }
+  body:not(.cleanMode) .studio.studio.ws.ws .rail { grid-area:rail; flex-direction:column; justify-content:flex-start; align-self:stretch; gap:4px; padding:10px 7px; border:0; border-right:1px solid var(--line); background:var(--paper) }
+  body:not(.cleanMode) .studio.studio.ws.ws .rail button { flex:none; min-height:58px; padding:8px 2px; font-size:.74rem; background:none; color:var(--slate) }
+  body:not(.cleanMode) .studio.studio.ws.ws .rail button:hover { background:var(--raised); color:var(--ink) }
+  body:not(.cleanMode) .studio.studio.ws.ws .rail button[aria-selected=true] { background:var(--raised); color:var(--ink); box-shadow:inset 3px 0 0 var(--marigold) }
+  body:not(.cleanMode) .studio.studio.ws.ws .tools { padding:14px }
+}
+@media (max-width:900px) {
+  body:not(.cleanMode) .studio.ws .rail button { background:none }
+  body:not(.cleanMode) .studio.ws .rail button[aria-selected=true] { background:var(--raised); box-shadow:inset 0 -3px 0 var(--marigold) }
+}
+body:not(.cleanMode) .studio.ws .chips { align-items:stretch }
+@media (max-width:900px) { body:not(.cleanMode) .studio.studio.ws.ws .view #pick#pick { max-height:20vh !important } }
+body:not(.cleanMode) .plusMenu button { background:none }
+body:not(.cleanMode) .plusMenu button:hover { background:var(--raised) }
+
+/* A chosen tool takes the whole column; the prompt box returns when it is closed. */
+.backToChat { display:none }
+/* An open tool takes the column, but the prompt box always stays, under it.
+   The same whether the person opened the tool or a typed request did. */
+@media (min-width:901px) {
+  body:not(.cleanMode) .studio.studio.ws.ws:has(.tools .pane:not([hidden])) .tools { display:flex; flex-direction:column; overflow:hidden; min-height:0 }
+  body:not(.cleanMode) .studio.studio.ws.ws:has(.tools .pane:not([hidden])) .tools .pane:not([hidden]) { flex:1 1 0; min-height:0; overflow:auto }
+  body:not(.cleanMode) .studio.studio.ws.ws:has(.tools .pane:not([hidden])) .tools .prompter { order:2; display:flex; flex-direction:column; flex:none; min-height:0; max-height:45%; overflow:auto }
+  body:not(.cleanMode) .studio.studio.ws.ws:has(.tools .pane:not([hidden])) .tools .prompter > :not(.ask) { display:none }
+  body:not(.cleanMode) .studio.studio.ws.ws:has(.tools .pane:not([hidden])) .backToChat { display:block; margin:0 0 12px }
+}
+body:not(.cleanMode) .studio.toolOnly .backToChat { display:block; margin:0 0 12px }
+body:not(.cleanMode) .studio.studio.ws.ws.toolOnly .tools .pane { border-top:0; margin-top:0; padding-top:0 }

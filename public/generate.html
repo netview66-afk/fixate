@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Three ads · Live Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css">
+<style>#out{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;align-items:start}#out figure{margin:0;display:grid;gap:8px}#out canvas,video{width:100%;border-radius:10px}.stage{position:static}</style>
+<script src="nav.js"></script><header class="pagehead"><h1>Three ads from one photo</h1><p>Still pictures are free and made on your device. Videos are rendered on our server from the same design.</p></header>
+<main class="split"><section class="card">
+<label>Product photo <input id="photo" type="file" accept="image/*"></label>
+<label>Describe your offer <input id="say" maxlength="300" placeholder="Leather bags, 20% off this week"></label>
+<p><button id="write" type="button">Write my ad words</button> <span class="hint">Uses credits. Check the words before you post.</span></p>
+<label>Headline <input id="head" maxlength="40" value="The Desert Edit"></label>
+<label>Price <input id="price" maxlength="14" value="$29"></label>
+<label>Button words <input id="button" maxlength="20" value="Shop now"></label>
+<label>Accent colour <input id="accent" type="color" value="#ffc233"></label>
+<label>Shape <select id="size"><option value="1080x1080">Square</option><option value="1080x1920">Story</option><option value="1920x1080">Landscape</option></select></label>
+<label>Video motion <select id="preset"><option value="zoom">Slow push in</option><option value="rise">Words rise</option><option value="reveal">Reveal</option></select></label>
+<p id="note" role="status">Choose a photo to begin.</p></section>
+<div class="stage"><div id="out"></div></div></main>
+<script src="generate.js"></script></html>

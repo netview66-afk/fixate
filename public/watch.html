@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live shop</title><link rel="stylesheet" href="/app.css">
+<style>main input,main button,main .button{display:block;width:100%;box-sizing:border-box;margin:6px 0;text-align:center}main input{text-align:left}main p{margin:10px 0}#item{font-size:1.5rem}</style>
+<main style="max-width:520px;margin:auto;padding:16px">
+<section id="product" class="card"><h1 id="item">Waiting for the next product…</h1><p><strong id="price"></strong></p><p><a id="wa" class="button primary" hidden>Order on WhatsApp</a></p></section>
+<p><input id="name" autocomplete="name" maxlength="30" placeholder="Your name" aria-label="Your name"></p>
+<p><input id="phone" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Phone, e.g. 234 803 000 0000" aria-label="Phone number"></p>
+<section id="pay" class="card" hidden><p id="payee"></p>
+<p><input id="email" autocomplete="email" type="email" maxlength="100" placeholder="Email, for your receipt" aria-label="Email"></p>
+<p><label><input id="announce" type="checkbox" style="display:inline;width:auto"> Use my first name, not “Someone”, in the live pop-up</label></p>
+<button id="payNow" class="primary" type="button">Pay now with Paystack</button>
+<button id="cardNow" class="primary" type="button" hidden>Pay by card</button></section>
+<p><button id="order" type="button">Ask the seller to contact me</button></p>
+<p><input id="text" maxlength="200" placeholder="Ask a question" aria-label="Question"> <button id="ask" type="button">Send</button></p>
+<p id="note" role="status"></p><ul id="mine"></ul>
+<p><a id="invite">Sell like this with Live Studio</a></p>
+</main>
+<script>
+const $ = (i) => document.getElementById(i), id = location.pathname.split("/").pop(), waiting = new Map();
+const post = async (path, body) => { const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); const out = await r.json().catch(() => ({})); if (!r.ok) throw new Error(out.error || "Try again."); return out; };
+$("invite").href = `/invite/live/${id}`;
+// A returning buyer does not type everything again. Kept on their own phone only.
+for (const k of ["name", "phone", "email"]) {
+  try { $(k).value = localStorage.getItem(`buyer_${k}`) ?? ""; } catch {}
+  $(k).addEventListener("change", () => { try { localStorage.setItem(`buyer_${k}`, $(k).value); } catch {} });
+}
+let seen = {};
+// Set by the order link the seller put on that platform.
+const from = new URLSearchParams(location.search).get("from") ?? "";
+async function refresh() {
+  try {
+    const p = await (await fetch(`/api/watch/${id}`)).json();
+    $("item").textContent = p.item || "Waiting for the next product…"; $("price").textContent = p.price || "";
+    $("wa").hidden = !p.link; if (p.link) $("wa").href = p.link;
+    seen = p;
+    const payee = await (await fetch(`/api/watch/${id}/payee`)).json(), card = await (await fetch(`/api/watch/${id}/card`)).json().catch(() => ({}));
+    $("pay").hidden = !(payee.holder || card.holder); $("payNow").hidden = !payee.holder; $("cardNow").hidden = !card.holder;
+    $("payee").textContent = payee.holder || card.holder ? `Your money goes to ${payee.holder || card.holder}. Fill in the three boxes, then pay.` : "";
+    if (card.holder) { let shown = `${card.amount} ${card.currency}`; try { shown = new Intl.NumberFormat(undefined, { style: "currency", currency: card.currency }).format(card.amount); } catch {} $("cardNow").textContent = `Pay ${shown} by card`; }
+    for (const [key, li] of waiting) { const { reply } = await (await fetch(`/api/reply/${key}`)).json(); if (reply) { li.textContent += ` — ${reply}`; waiting.delete(key); } }
+  } catch {}
+}
+$("ask").onclick = async () => {
+  try {
+    const text = $("text").value, { key } = await post(`/api/watch/${id}/ask`, { name: $("name").value, text });
+    const li = Object.assign(document.createElement("li"), { textContent: text }); $("mine").prepend(li); waiting.set(key, li); $("text").value = ""; $("note").textContent = "Sent."; refresh();
+  } catch (e) { $("note").textContent = e.message; }
+};
+$("order").onclick = async () => {
+  try { await post(`/api/watch/${id}/order`, { from, name: $("name").value, phone: $("phone").value }); $("note").textContent = "Sent. The seller will contact you."; }
+  catch (e) { $("note").textContent = e.message; }
+};
+$("payNow").onclick = async () => {
+  $("payNow").disabled = true;
+  try { location.href = (await post(`/api/watch/${id}/pay`, { from, name: $("name").value, phone: $("phone").value, email: $("email").value, announce: $("announce").checked, item: seen.item, price: seen.price })).url; }
+  catch (e) { $("note").textContent = e.message; $("payNow").disabled = false; }
+};
+$("cardNow").onclick = async () => {
+  $("cardNow").disabled = true;
+  try { location.href = (await post(`/api/watch/${id}/card-pay`, { from, name: $("name").value, phone: $("phone").value, email: $("email").value, announce: $("announce").checked, item: seen.item, price: seen.price })).url; }
+  catch (e) { $("note").textContent = e.message; $("cardNow").disabled = false; }
+};
+refresh(); setInterval(refresh, 5000);
+</script>

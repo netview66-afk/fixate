@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Put people into a video scene</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css">
+<style>main{max-width:860px;margin:0 auto;padding:20px 16px 48px}#stage{display:block;margin:12px auto;max-height:65vh;background:#000;touch-action:none;cursor:grab;border-radius:8px}fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0}label{display:block;margin:8px 0}input[type=range]{display:block;width:100%}</style>
+<script src="nav.js"></script>
+<main>
+<p><a href="editor.html">Back to the editor</a></p>
+<h1>Put people into a video scene</h1>
+<p>Film each person separately, with the camera still and their whole body in view. A plain green screen gives much cleaner edges. It is free, and your files stay on this device.</p>
+<label>Background (picture or video) <input id="scene" type="file" accept="image/*,video/*"></label>
+<label>People (one to three video clips) <input id="clips" type="file" accept="video/*" multiple></label>
+<label><input id="green" type="checkbox"> They were filmed against a green screen</label>
+<canvas id="stage" width="640" height="360" aria-label="Preview. Drag a person to move them."></canvas>
+<div id="people"></div>
+<label>Match the scene’s colour <input id="tint" type="range" min="0" max="40" value="12"></label>
+<label>Ground shadow <input id="shadow" type="range" min="0" max="80" value="40"></label>
+<p><button id="record" class="primary" type="button" disabled>Record video</button> <a id="save" class="button" hidden>Download video</a></p>
+<p id="note" role="status"></p>
+</main>
+<script src="cast.js"></script></html>

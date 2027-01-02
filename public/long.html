@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Long videos · Live Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"><style>video{width:100%;max-height:55vh;background:#000}label{display:block;margin:.5rem 0}#strip{display:flex;overflow-x:auto;gap:4px}#strip button{flex:none;padding:2px;font-size:12px}#strip img{display:block;height:60px}input[type=number]{width:4.5rem}#player:not([src]),#player:not([src])~#parts,#player:not([src])~.needsFile{display:none}</style>
+<script src="nav.js"></script><main style="max-width:44rem;margin:auto;padding:1rem">
+<h1>Long videos</h1>
+<p>Cut, add text, your logo and music. <span id="needSignIn" hidden><a href="signin.html">Sign in</a> first. </span> The video is uploaded to the server and deleted within a day of your next upload.</p>
+<label>Video (MP4, MOV or WebM) <input id="file" type="file" accept="video/mp4,video/quicktime,video/webm"></label>
+<video id="player" controls playsinline></video>
+<div id="strip" aria-label="Pictures from the video"></div>
+<h2 class="needsFile">Parts to keep</h2><p class="needsFile">Play to a point, then mark it. Leave empty to keep everything.</p>
+<p class="needsFile"><button id="start" type="button">Start a part here</button> <button id="end" type="button">End it here</button></p><ul id="parts"></ul>
+<h2>Add</h2>
+<label>Text <input id="text" maxlength="80" dir="auto"></label>
+<label>Show text from (seconds) <input id="from" type="number" min="0"> to <input id="to" type="number" min="0"></label>
+<label><input id="logo" type="checkbox"> Our brand kit logo, top left</label>
+<label>Music <input id="music" type="file" accept="audio/mpeg,audio/mp4,audio/wav"></label>
+<p><button id="go" class="primary" type="button">Upload and export</button></p><p id="note" role="status"></p><p><a id="save" hidden>Download video</a></p>
+</main><script src="brandkit.js"></script><script src="long.js"></script><script>fetch("/api/me").then((r) => (document.getElementById("needSignIn").hidden = r.ok)).catch(() => {})</script></html>

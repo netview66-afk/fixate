@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your order</title><link rel="stylesheet" href="/app.css">
+<main style="max-width:520px;margin:auto;padding:16px"><section class="card"><h1 id="state">Checking your payment…</h1><p id="detail"></p><p class="hint">Keep this page's link to check your order later.</p></section>
+<p><a href="/signin.html?new=1&amp;next=studio.html">Sell like this with Live Studio</a></p></main>
+<script>
+(async function check(left = 12) {
+  const ref = location.pathname.split("/").pop(), $ = (i) => document.getElementById(i);
+  const s = await fetch(`/api/receipt/${ref}`).then((r) => r.json()).catch(() => ({}));
+  if (s.item) {
+    $("state").textContent = s.paid ? "Paid. Thank you!" : "Payment not confirmed yet";
+    const money = (() => { try { return new Intl.NumberFormat(undefined, { style: "currency", currency: s.currency || "NGN", currencyDisplay: "narrowSymbol" }).format(s.amount ?? s.naira); } catch { return `${s.currency} ${s.amount}`; } })();
+    $("detail").textContent = `${s.item}, ${money}, paid to ${s.holder}. Reference: ${s.ref}`;
+  } else $("state").textContent = s.error || "Could not check. Reload the page.";
+  if (!s.paid && left) setTimeout(() => check(left - 1), 5000);
+})();
+</script></html>

@@ -1,0 +1,67 @@
+/* Simple chat with a file open: one screen. The picture or video always shows whole, with its controls,
+   and only the conversation scrolls. Loaded last. */
+body.cleanMode .studio.studio.studio.ws.ws.ws.simple .view .toFull { display:none }
+body.cleanMode .studio.studio.studio.ws.ws.ws.simple .under { max-height:none; overflow:visible }
+body.cleanMode .studio.studio.studio.ws.ws.ws.simple .under .transport { display:flex; flex-wrap:nowrap; align-items:center; gap:10px; margin:0; padding:6px 12px }
+body.cleanMode .studio.studio.studio.ws.ws.ws.simple .under :is(#frames, #seek#seek) { flex:1 1 0 !important; width:auto !important; min-width:0; margin:0 }
+body.cleanMode .studio.studio.studio.ws.ws.ws.simple .under #frames { display:flex; align-items:center; gap:10px }
+body.cleanMode .studio.studio.studio.ws.ws.ws.simple .under #time { flex:none; order:1; white-space:nowrap }
+body.cleanMode .studio.studio.studio.ws.ws.ws.simple .view { container-type:size; min-height:0; overflow:hidden }
+body.cleanMode .studio.studio.studio.ws.ws.ws.simple .view #areaBox { margin:0; max-height:100%; overflow:auto }
+body.cleanMode .studio.studio.studio.ws.ws.ws.simple .view p:has(> :is(video, img, canvas)) { margin:0 }
+body.cleanMode .studio.studio.studio.ws.ws.ws.simple .view :is(#video, #photo, #stage, #pick#pick#pick#pick) { max-height:calc(100cqh - 24px) !important; max-width:100% !important }
+
+@media (max-width:900px) {
+  body.cleanMode:has(#removeFile:not([hidden])):has(.studio.ws.simple) { height:100dvh; overflow:hidden; display:flex; flex-direction:column }
+  body.cleanMode:has(#removeFile:not([hidden])):has(.studio.ws.simple) > nav { flex:none }
+  body.cleanMode:has(#removeFile:not([hidden])) > main:has(> .studio.ws.simple),
+  body.cleanMode:has(#removeFile:not([hidden])) main.studio.studio.studio.ws.ws.ws.simple { flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:hidden; padding-bottom:0 }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .topbar { order:1; flex:none }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .view { order:2; flex:0 1 36dvh; min-height:120px; position:relative; top:auto }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .under { order:3; flex:none; width:100%; min-width:0; margin:0; padding:0; box-sizing:border-box; overflow:hidden }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .tools { order:4; flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:auto; max-height:none; margin:0; padding:6px 12px 8px }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .tools .prompter { flex:1 1 0; height:auto; min-height:0; overflow:hidden; display:flex; flex-direction:column; margin:0; padding:0 }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .tools .prompter > .thread:not(:empty) { order:-3; flex:1 1 0; min-height:0; max-height:none; margin:0; overflow:auto }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .prompter > .replyTools { flex:none }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .replyTools > div { flex-wrap:nowrap; overflow-x:auto }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .replyTools button { flex:none }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .prompter > .ask { flex:none; margin-top:auto }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .prompter :is(.tries, #account) { display:none }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .prompter #ask { min-height:40px; height:40px }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .under .transport { width:100%; box-sizing:border-box }
+  /* While a list of steps is waiting for an answer, it gets the room. */
+  body.cleanMode:has(#removeFile:not([hidden])):has(#askPlan:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .view { flex-basis:24dvh; min-height:100px }
+  body.cleanMode:has(#removeFile:not([hidden])):has(#askPlan:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .prompter > .replyTools { display:none }
+  body.cleanMode:has(#removeFile:not([hidden])):has(#askPlan:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .tools .prompter > .thread { min-height:120px }
+  /* The top bar fits a narrow phone. "Remove file" on the preview does what "Change file" did. */
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.studio.ws.ws.ws.simple .topbar .drop.drop.drop { display:none }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .topbar .toolbar { flex:1 1 0; min-width:0; justify-content:flex-end; gap:6px }
+  body.cleanMode:has(#removeFile:not([hidden])) .studio.studio.studio.ws.ws.ws.simple .topbar .toolbar select { width:5.5em; min-width:0; flex:none }
+}
+
+/* Full editor: the conversation fills the chat column, and the prompt box sits at the bottom of it. */
+@media (min-width:901px) {
+  body:not(.cleanMode) .studio.studio.studio.ws.ws.ws .tools:not(:has(.pane:not([hidden]))) { display:flex; flex-direction:column; overflow:hidden; padding:12px }
+  body:not(.cleanMode) .studio.studio.studio.ws.ws.ws .tools:not(:has(.pane:not([hidden]))) .prompter { flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:auto }
+  body:not(.cleanMode) .studio.studio.studio.ws.ws.ws .tools:not(:has(.pane:not([hidden]))) .prompter > .thread:not(:empty) { order:1; flex:1 1 0; min-height:0; max-height:none; overflow:auto; margin:0 }
+  body:not(.cleanMode) .studio.studio.studio.ws.ws.ws .tools:not(:has(.pane:not([hidden]))) .prompter > .tries { order:8; margin-top:auto }
+  body:not(.cleanMode) .studio.studio.studio.ws.ws.ws .tools:not(:has(.pane:not([hidden]))) .prompter > .ask { order:9; margin:auto 0 0; width:100%; box-sizing:border-box }
+  body:not(.cleanMode) .studio.studio.studio.ws.ws.ws .tools:not(:has(.pane:not([hidden]))) .prompter:has(> .tries:not([hidden])) > .thread:empty ~ .ask { margin-top:0 }
+}
+body:not(.cleanMode) .studio.studio.studio.ws .prompter > #account:not(:has(a)) { display:none }
+body:not(.cleanMode):has(#removeFile:not([hidden])) .studio .prompter > button:not(.newProject) { display:none }
+
+/* Full editor on a phone: the top bar's buttons wrap onto a second line instead of running off the side. */
+@media (max-width:900px) {
+  body:not(.cleanMode) .studio.studio.studio.studio.ws.ws.ws .topbar { flex-wrap:wrap; row-gap:6px }
+  body:not(.cleanMode) .studio.studio.studio.studio.ws.ws.ws .topbar .toolbar { flex:1 1 100%; flex-wrap:wrap; min-width:0; max-width:100%; margin:0; gap:6px }
+  body:not(.cleanMode) .studio.studio.studio.studio.ws.ws.ws .topbar .sizesMenu[open] { flex:1 1 100%; width:auto; min-width:0 }
+  body:not(.cleanMode) .studio.studio.studio.studio.ws.ws.ws .topbar .sizesMenu[open] > div { position:static; width:auto; max-width:100%; box-sizing:border-box }
+}
+#castPlaces { margin:0; padding-left:18px }
+#castPlaces:empty { display:none }
+/* The picture panel's file chooser was wider than a phone. */
+@media (max-width:900px) {
+  label:has(> input#ownImage) { min-width:0; max-width:100% }
+  input#ownImage#ownImage { width:100%; min-width:0; max-width:100%; box-sizing:border-box }
+}

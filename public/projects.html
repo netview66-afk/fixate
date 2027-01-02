@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My projects</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css">
+<style>
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;max-width:74rem;margin:0 auto 48px;padding:0 20px}
+#list .card{display:flex;flex-direction:column;gap:8px;margin:0;padding:12px}
+#list .pic{aspect-ratio:16/10;background:var(--sunk);border-radius:8px;display:grid;place-items:center;overflow:hidden}
+#list .pic img{width:100%;height:100%;object-fit:contain}
+#list input{width:100%;box-sizing:border-box}
+#list .row{display:flex;flex-wrap:wrap;gap:8px}
+.pic video{width:100%;height:100%;object-fit:cover}
+</style>
+<script src="nav.js"></script>
+<header class="pagehead"><h1>My projects</h1>
+<p>Choose any project to continue editing. Projects are saved in this browser; use “Save to my account” to open one on another device.</p>
+<p><a class="button primary" href="editor.html">+ New project</a></p><p id="say" role="status"></p></header>
+<main id="list"></main>
+<script>
+(async () => {
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(Boolean)); return e; };
+  const list = document.getElementById("list"), say = document.getElementById("say");
+  const db = () => new Promise((done, fail) => {
+    const r = indexedDB.open("editor-layers", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("saves");
+    r.onsuccess = () => done(r.result);
+    r.onerror = () => fail(r.error);
+  });
+  const store = async (mode, run) => {
+    const d = await db();
+    try {
+      return await new Promise((done, fail) => {
+        const t = d.transaction("saves", mode), r = run(t.objectStore("saves"));
+        t.oncomplete = () => done(r.result);
+        t.onerror = t.onabort = () => fail(t.error);
+      });
+    } finally { d.close(); }
+  };
+  const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(); return r.json(); };
+  const link = (text, href) => el("a", { className: "button", textContent: text, href });
+  const picture = (src, none, clip) => el("div", { className: "pic" }, src ? el("img", { src, alt: "" }) : clip ? el("video", { src: `${URL.createObjectURL(clip)}#t=0.1`, muted: true, preload: "metadata" }) : el("span", { textContent: none }));
+  const empty = () => { if (!list.children.length) list.append(el("p", {}, "Nothing saved yet. ", el("a", { href: "editor.html", textContent: "Start your first project" }), ".")); };
+  try {
+    const owner = (await get("/api/me").catch(() => null))?.email;
+    const account = owner ? await get("/api/saved").catch(() => null) : null;
+    const mine = ["project:guest:", `project:${owner ?? "guest"}:`];
+    const keys = (await store("readonly", (s) => s.getAllKeys())).filter((k) => mine.some((p) => String(k).startsWith(p)));
+    const found = await Promise.all(keys.map(async (key) => ({ key, ...(await store("readonly", (s) => s.get(key))) })));
+    for (const p of found.sort((a, b) => b.updated - a.updated)) {
+      const name = el("input", { value: p.title, maxLength: 60 });
+      name.setAttribute("aria-label", "Project name");
+      name.onchange = async () => {
+        const now = await store("readonly", (s) => s.get(p.key));
+        await store("readwrite", (s) => s.put({ ...now, title: name.value.trim() || now.name }, p.key));
+      };
+      // Projects saved before pictures were added show their photo, if they are one.
+      const src = p.thumb ?? (p.type?.startsWith("image/") ? URL.createObjectURL(p.base) : null);
+      const remote = account?.projects.find((r) => r.id === p.cloud?.id), at = encodeURIComponent(p.key);
+      const card = el("section", { className: "card" }, picture(src, "Video", p.type?.startsWith("video/") && p.base), name,
+        el("small", { textContent: `${new Date(p.updated).toLocaleString()}${remote ? " · also in your account" : ""}` }));
+      const remove = el("button", { type: "button", textContent: "Delete", onclick: async () => {
+        if (remove.textContent !== "Really delete?") return (remove.textContent = "Really delete?");
+        await store("readwrite", (s) => s.delete(p.key));
+        card.remove();
+        empty();
+      } });
+      card.append(el("div", { className: "row" }, link("Continue editing", `editor.html#open=${at}`),
+        account && !remote && link("Save to my account", `editor.html#save=${at}`), remove));
+      list.append(card);
+    }
+    const here = new Set(found.map((p) => p.cloud?.id));
+    for (const r of account?.projects ?? []) if (!here.has(r.id))
+      list.append(el("section", { className: "card" }, picture(r.thumb, "In your account"), el("strong", { textContent: r.name }),
+        el("div", { className: "row" }, link("Continue editing", `editor.html#remote=${r.id}`))));
+    empty();
+  } catch { say.textContent = "This browser could not read your saved projects."; }
+})();
+</script>

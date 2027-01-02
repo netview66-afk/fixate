@@ -1,0 +1,107 @@
+/* Loaded after the other sheets. Everything here is for the simple chat view only. */
+.chatToggle { display:none }
+@media (min-width:901px) {
+  body.cleanMode .chatToggle { display:inline-block }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple:not(:has(.tools .pane:not([hidden]))) { grid-template-columns:340px minmax(0,1fr) !important; grid-template-rows:auto minmax(0,1fr) auto auto !important; grid-template-areas:"tools top" "tools view" "tools under" "tools dock" !important }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple.layerPanel:not(:has(.tools .pane:not([hidden]))) { grid-template-columns:340px minmax(0,1fr) 270px !important; grid-template-areas:"tools top top" "tools view side" "tools under side" "tools dock side" !important }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple .tools:not(:has(.pane:not([hidden]))) { grid-area:tools; justify-self:stretch; width:auto; max-height:none; min-height:0; display:flex; flex-direction:column; padding:12px; border-right:1px solid var(--line); background:var(--paper) }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple .tools:not(:has(.pane:not([hidden]))) .prompter { flex:1; min-height:0; display:flex; flex-direction:column; overflow:auto }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple .tools .prompter > .thread { display:flex; order:-3; flex:1 1 0; min-height:120px; max-height:none; overflow:auto }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple .prompter > .ask { order:5; margin-top:auto }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple.noChat:not(:has(.tools .pane:not([hidden]))) { grid-template-columns:0 minmax(0,1fr) !important }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple.noChat.layerPanel:not(:has(.tools .pane:not([hidden]))) { grid-template-columns:0 minmax(0,1fr) 270px !important }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple.noChat .tools:not(:has(.pane:not([hidden]))) { visibility:hidden; overflow:hidden; padding:0; border:0 }
+}
+.thread .them.typing { font-size:0 }
+.thread .them.typing::after { content:"• • •"; font-size:1rem; animation:typing 1s ease-in-out infinite alternate }
+@keyframes typing { from { opacity:.25 } to { opacity:1 } }
+.playBusy { position:fixed; z-index:40; pointer-events:none; overflow:hidden; display:grid; place-items:center; background:linear-gradient(105deg,transparent 25%,#ffffffb3 50%,transparent 75%) 0 0/250% 100%,#0002; animation:sweep 2.8s ease-in-out infinite }
+.playBusy p { margin:12px; padding:6px 12px; max-width:90%; border-radius:999px; background:#000c; color:#fff; font-size:.85rem }
+@keyframes sweep { from { background-position:100% 0 } to { background-position:-67% 0 } }
+@media (prefers-reduced-motion:reduce) { .playBusy, .thread .them.typing::after { animation:none } .playBusy { background:#0003 } }
+/* The whole photo stays in sight above the fold. */
+@media (min-width:901px) { body.cleanMode .studio.studio.studio.ws.ws.ws.simple .view #pick#pick#pick { max-height:calc(100cqh - 90px) !important } }
+/* The prompt box sits in the middle of the screen, wherever the chat is. */
+@media (min-width:901px) {
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple:not(.layerPanel):not(:has(.tools .pane:not([hidden]))) { grid-template-rows:auto minmax(0,1fr) auto auto var(--askH,150px) !important; grid-template-areas:"tools top" "tools view" "tools under" "tools dock" "tools ." !important }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple.layerPanel:not(:has(.tools .pane:not([hidden]))) { grid-template-rows:auto minmax(0,1fr) auto auto var(--askH,150px) !important; grid-template-areas:"tools top top" "tools view side" "tools under side" "tools dock side" "tools . side" !important }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple:not(:has(.tools .pane:not([hidden]))) .prompter > .ask { --w:min(720px,max(440px,100vw - 720px)); position:fixed; z-index:20; bottom:12px; width:var(--w); left:calc(50vw + 170px - var(--w) / 2); margin:0; visibility:visible; box-sizing:border-box }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple.noChat:not(:has(.tools .pane:not([hidden]))) .prompter > .ask { left:calc(50vw - var(--w) / 2) }
+  body.cleanMode .studio.studio.studio.ws.ws.ws.simple .prompter > .ask .tries { justify-content:center; margin:0 0 6px }
+}
+/* With Results closed, the prompt box widens into the freed space. Opening Results brings back the size above. */
+@media (min-width:901px) {
+  body.cleanMode:not(.resultsOpen) .studio.studio.studio.ws.ws.ws.simple:not(:has(.tools .pane:not([hidden]))) .prompter > .ask { --w:min(1040px,100vw - 388px) }
+  body.cleanMode:not(.resultsOpen) .studio.studio.studio.ws.ws.ws.simple.noChat:not(:has(.tools .pane:not([hidden]))) .prompter > .ask { --w:min(1040px,100vw - 48px) }
+  body.cleanMode:not(.resultsOpen) .studio.studio.studio.ws.ws.ws.simple.layerPanel:not(:has(.tools .pane:not([hidden]))) .prompter > .ask { --w:min(1040px,max(440px,100vw - 658px)); left:calc(50vw + 35px - var(--w) / 2) }
+  body.cleanMode:not(.resultsOpen) .studio.studio.studio.ws.ws.ws.simple.layerPanel.noChat:not(:has(.tools .pane:not([hidden]))) .prompter > .ask { --w:min(1040px,100vw - 318px); left:calc(50vw - 135px - var(--w) / 2) }
+}
+/* Results down the right side, as wide as the chat on the left. */
+.resultsView { max-width:92vw; padding:12px; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--ink) }
+.resultsView::backdrop { background:#000a }
+.resultsView :is(img,video) { display:block; max-width:100%; max-height:75vh; margin:0 auto 10px }
+.resultsView .resultsActions { justify-content:flex-end }
+@media (min-width:1100px) {
+  body.cleanMode .resultsPanel { width:340px; box-shadow:none }
+  body.cleanMode.resultsOpen > main { padding-right:340px }
+  body.cleanMode.resultsOpen .studio.studio.studio.ws.ws.ws.simple:not(.noChat):not(.layerPanel):not(:has(.tools .pane:not([hidden]))) { grid-template-columns:340px minmax(0,1fr) !important; grid-template-areas:"tools top" "tools view" "tools under" "tools dock" "tools ." !important }
+  body.cleanMode.resultsOpen .studio.studio.studio.ws.ws.ws.simple:not(:has(.tools .pane:not([hidden]))) .prompter > .ask { --w:min(720px,100vw - 704px); left:calc(50vw - var(--w) / 2) }
+  body.cleanMode.resultsOpen .studio.studio.studio.ws.ws.ws.simple.noChat:not(:has(.tools .pane:not([hidden]))) .prompter > .ask { --w:min(720px,100vw - 364px); left:calc(50vw - 170px - var(--w) / 2) }
+}
+/* Microphone, beside the send button. */
+.prompter .composer .mic { margin-left:auto; display:inline-grid; place-items:center; min-width:38px }
+.studio.ws.ws.ws .prompter .composer .mic ~ #askGo { margin-left:0 }
+.prompter .composer .mic[aria-pressed=true] { background:#d93025; border-color:#d93025; color:#fff }
+/* "New here?" belongs to the empty start screen, not on top of an open picture. */
+body.cleanMode:has(#removeFile:not([hidden])) .view .addFirst + button { display:none }
+@media (min-width:901px) { body.cleanMode .prompter > .thread:empty::before { content:"Your changes will appear here."; margin:auto; color:var(--slate); font-size:.88rem; text-align:center } }
+/* The list of steps and what each costs. */
+#askPlan { flex:none; font-size:.88rem }
+.thread #askPlan { padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface) }
+#askSteps li { margin:0 0 6px }
+#askSteps .cost { display:inline-block; padding:0 7px; border-radius:99px; border:1px solid var(--line); font-size:.76rem; white-space:nowrap }
+#askSteps .cost.free { background:#1e7f4f; border-color:#1e7f4f; color:#fff }
+#askPlan > button { display:block; width:100%; margin:8px 0 0; min-height:36px; border-radius:99px }
+#askPlan > #askRun { background:var(--blue); border-color:var(--blue); color:var(--on-blue) }
+#askPlan > #askRun:disabled { opacity:.5 }
+#askPlan > button[hidden] { display:none }
+#askPlan .funds { margin:6px 0 0; color:var(--slate); text-align:center; font-size:.8rem }
+/* Top up from the chat. */
+.topup { flex:none; margin-top:10px; font-size:.85rem }
+.topup p { margin:0 0 6px }
+.topup button { display:block; width:100%; margin:0 0 6px; min-height:34px; border-radius:99px }
+.topup button.fits { border:2px solid var(--blue); font-weight:700 }
+.topup .topupSay { color:var(--slate) }
+.thread > .topup { padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface) }
+/* "+ New project" sits at the top of the chat, as in other chat apps. */
+.studio .prompter > .newProject { order:-4 !important; flex:none; align-self:stretch; margin:0 0 8px; min-height:36px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); text-decoration:none; font-weight:600; font-size:.88rem }
+.retired { display:none !important }
+/* Quick edits follow the latest reply; the conversation gets the rest of the bar. */
+.studio.ws.ws.simple #quick { display:none !important }
+body.cleanMode .studio.studio.studio.ws.ws.ws.ws.simple .tools .prompter > .thread { order:-3; flex:0 1 auto; min-height:0; max-height:none }
+.replyTools { order:-2; flex:none; font-size:.85rem }
+.replyTools p { margin:4px 0 }
+.replyTools > div { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0; align-items:center }
+.replyTools button { font-size:.82rem }
+.prompter:has(.replyTools:not([hidden])) .thread:empty { display:none !important }
+/* Full editor: every quick edit, picture and video, is in the Edit tab. */
+.ws .pane #quick h2, .ws .pane:has(#quick:not([hidden])) .needsFile, .ws.simple #quickVideo { display:none !important }
+.ws #quickVideo { display:grid; gap:8px; margin:8px 0; padding:8px 0; border-block:1px solid var(--line) }
+.ws #quickVideo .row { display:flex; flex-wrap:wrap; gap:6px; align-items:end; margin:0 }
+.ws #quickVideo input { display:block; width:7em }
+.ws #quickNote { margin:0; font-size:.85rem }
+.ws #quickNote:empty { display:none }
+/* Full editor top bar: "Choose File" is never clipped; the other buttons wrap if they run out of room. */
+@media (min-width:901px) {
+  .studio.studio.ws.ws:not(.simple) .topbar .drop.drop.drop { flex:0 0 auto; overflow:visible }
+  .studio.studio.ws.ws:not(.simple) .topbar .drop input[type=file] { width:8.5em }
+  .studio.studio.ws.ws:not(.simple) .topbar .toolbar { flex:1 1 0; min-width:0; flex-wrap:wrap; justify-content:flex-end }
+}
+@media (min-width:901px) {
+  body:not(.cleanMode) .studio.studio.ws.ws .topbar .drop input[type=file] { color:transparent }
+  body:not(.cleanMode) .studio.studio.ws.ws .topbar .drop input[type=file]::file-selector-button { color:var(--ink); margin:0 }
+}
+@media (min-width:901px) and (max-width:1500px) {
+  body:not(.cleanMode) .studio.studio.ws.ws .topbar .toolbar { gap:5px }
+  body:not(.cleanMode) .studio.studio.ws.ws .topbar .toolbar :is(button,summary,#exportVideo,#exportPhoto) { padding-inline:8px }
+}

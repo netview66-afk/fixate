@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Video ads · Live Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"><style>#screen{display:block;max-width:100%;max-height:68vh;margin:0 auto 16px;background:#000;border-radius:10px}li{margin:.5rem 0}li input{width:100%}</style>
+<script src="nav.js"></script><header class="pagehead"><h1>Video ads</h1>
+<p>Free. The video is made in your browser and your files stay on this device unless you choose “Make an MP4”, which sends the finished video to the server and does not keep it.</p></header>
+<main class="split"><div><section class="card">
+<label>Clips, up to 10 <input id="clips" type="file" accept="video/*" multiple></label>
+<ol id="list"></ol>
+<label>Shape <select id="shape"><option value="1080x1920">Story</option><option value="1080x1080">Square</option><option value="1920x1080">Landscape</option></select></label>
+<label>Music, if you have the right to use it <input id="music" type="file" accept="audio/*"></label>
+<label>Transition <select id="transition"><option value="fade">Fade</option><option value="slide">Slide in</option><option value="zoom">Zoom in</option><option value="none">None</option></select></label>
+<label><input id="logo" type="checkbox" checked> Show our brand kit logo</label>
+<p><button id="make" type="button" class="primary">Make video</button></p>
+<p id="note" role="status"></p>
+<div id="send" hidden><label>Your name <input id="from" maxlength="40"></label><button id="submit" type="button">Send for approval</button></div>
+<p><button id="check" type="button" hidden>Check my sent videos</button> <button id="waiting" type="button">Show videos waiting for approval</button></p>
+<div id="review"></div></section></div>
+<div class="stage">
+<canvas id="screen" width="1080" height="1920"></canvas>
+<p><a id="save" hidden>Download video</a> <button id="convert" type="button" hidden>Make an MP4</button></p></div></main>
+<script src="brandkit.js"></script><script src="video.js"></script><script src="notices.js"></script></html>
